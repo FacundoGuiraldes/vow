@@ -10,11 +10,10 @@ test.describe("Smoke", { tag: "@smoke" }, () => {
   test("la landing carga con el hero completo y sin errores en consola", async ({ page, landing, erroresDeConsola }) => {
     await landing.abrir();
 
-    await expect(page).toHaveTitle("VOW | Lista de espera");
+    await expect(page).toHaveTitle("VOW");
     await expect(landing.titulo).toHaveText(textos.hero.titulo);
     await expect(landing.logo).toBeVisible();
     await expect(landing.wordmark).toBeVisible();
-    await expect(landing.ctaUnirse).toBeVisible();
     await page.waitForLoadState("networkidle");
     expect(erroresDeConsola).toEqual([]);
   });

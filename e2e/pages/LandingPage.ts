@@ -7,9 +7,8 @@ export class LandingPage {
   readonly logo: Locator;
   readonly titulo: Locator;
   readonly wordmark: Locator;
-  readonly ctaUnirse: Locator;
   readonly indice: Locator;
-  readonly saltarAlFormulario: Locator;
+  readonly saltarAlContenido: Locator;
   readonly footer: Locator;
 
   constructor(readonly page: Page) {
@@ -18,9 +17,8 @@ export class LandingPage {
     this.titulo = page.getByRole("heading", { level: 1 });
     // El wordmark gigante es decorativo (aria-hidden), así que se busca por su texto
     this.wordmark = this.hero.getByText("VOW", { exact: true });
-    this.ctaUnirse = this.hero.getByRole("link", { name: textos.hero.cta, exact: true });
     this.indice = page.getByRole("navigation", { name: "Secciones" });
-    this.saltarAlFormulario = page.getByRole("link", { name: "Saltar al formulario" });
+    this.saltarAlContenido = page.getByRole("link", { name: "Saltar al contenido" });
     this.footer = page.getByRole("contentinfo");
   }
 

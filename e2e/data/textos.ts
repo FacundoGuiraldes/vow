@@ -9,7 +9,6 @@ export const textos = {
   regiones: {
     manifiesto: "Manifiesto",
     drop: "Los productos",
-    acceso: "ACCESO",
   },
   privacidad: "Política de privacidad",
   // Los textos del catálogo viven dentro de web/src/main.js (no se exportan), por eso van acá.

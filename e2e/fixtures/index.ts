@@ -1,6 +1,5 @@
 import { test as base, expect } from "@playwright/test";
 import { LandingPage } from "../pages/LandingPage";
-import { FormularioEspera } from "../pages/FormularioEspera";
 import { CatalogoDrop } from "../pages/CatalogoDrop";
 import { emailDePrueba } from "../data/pruebas";
 import { esHostLocal, motivoParaNoEscribir } from "../support/entorno";
@@ -19,7 +18,6 @@ type Fixtures = {
   guardiaDeEscritura: void;
   erroresDeConsola: string[];
   landing: LandingPage;
-  formulario: FormularioEspera;
   catalogo: CatalogoDrop;
   baseDev: BaseDev;
 };
@@ -57,7 +55,6 @@ export const test = base.extend<Fixtures>({
   },
 
   landing: async ({ page }, use) => use(new LandingPage(page)),
-  formulario: async ({ page }, use) => use(new FormularioEspera(page)),
   catalogo: async ({ page }, use) => use(new CatalogoDrop(page)),
 
   // Acceso a la base dev para los tests de integración. Sin permiso explícito se saltea el test;
