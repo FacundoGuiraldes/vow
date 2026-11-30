@@ -18,7 +18,6 @@ test.describe("Responsive y movimiento reducido", { tag: "@funcional" }, () => {
         expect(await landing.tieneScrollHorizontal(), `scroll horizontal a ${ancho} px`).toBe(false);
         if (ancho >= ANCHO_MINIMO_INDICE) await expect(landing.indice).toBeVisible();
         else await expect(landing.indice).toBeHidden();
-        await expect(landing.ctaUnirse).toBeVisible();
       });
     }
   });
@@ -35,9 +34,8 @@ test.describe("Responsive y movimiento reducido", { tag: "@funcional" }, () => {
       await expect(raiz).toHaveClass(/\bno-motion\b/);
       await expect(raiz).not.toHaveClass(/\blenis\b/);
       // GSAP deja estilos en línea en lo que anima: sin animaciones, el hero no tiene ninguno
-      await expect(landing.ctaUnirse).not.toHaveAttribute("style");
       await expect(landing.titulo).not.toHaveAttribute("style");
-      await expect(landing.ctaUnirse).toHaveCSS("opacity", "1");
+      await expect(landing.titulo).toHaveCSS("opacity", "1");
     });
   });
 });

@@ -18,9 +18,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 // Sin VITE_API_URL se usa la ruta relativa (API publicada en el mismo dominio que la landing)
 const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
-const WAITLIST_ENDPOINT = `${API_URL}/api/lista-espera`;
 const HEALTH_ENDPOINT = `${API_URL}/api/salud`;
-const REQUEST_TIMEOUT_MS = 10000;
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -31,7 +29,6 @@ if (reducedMotion) document.documentElement.classList.add('no-motion');
 document.getElementById('marquee-text').textContent = content.marquee.repeat(16);
 document.getElementById('marquee-sr').textContent = content.marquee.replace(/[\s·]+$/, '');
 document.getElementById('hero-title').innerText = content.hero.title;
-document.getElementById('hero-cta').textContent = content.hero.cta;
 
 // Botón a la tienda: aparece solo si VITE_TIENDA_URL es una dirección https válida
 try {
@@ -76,7 +73,7 @@ if (!reducedMotion) {
   marqueeTween = gsap.to('.marquee', { xPercent: -50, repeat: -1, duration: 20, ease: 'none' });
 
   // Entrada del hero: escalonada, con salida fuerte (expo.out) y corta
-  gsap.from(['#hero-logo', '#hero-title', '.hero-sub', '#hero-cta-link', '.hero-nota'], {
+  gsap.from(['#hero-logo', '#hero-title', '.hero-sub', '.hero-nota'], {
     opacity: 0, y: 24, duration: 0.7, ease: 'expo.out', stagger: 0.08, delay: 0.1
   });
 
@@ -96,7 +93,7 @@ if (!reducedMotion) {
   gsap.from('.sello', { opacity: 0, scale: 1.5, duration: 0.45, ease: 'expo.out', scrollTrigger: { trigger: '.drop-feature__frame', start: 'top 55%', once: true } });
 
   // Bloques que entran una sola vez al llegar a la pantalla
-  gsap.utils.toArray('.drop-feature__card, .faq__lista, .beneficios, .waitlist .form, .drop-head').forEach(bloque => {
+  gsap.utils.toArray('.drop-feature__card, .faq__lista, .drop-head').forEach(bloque => {
     gsap.from(bloque, { opacity: 0, y: 24, duration: 0.6, ease: 'expo.out', scrollTrigger: { trigger: bloque, start: 'top 88%', once: true } });
   });
 
@@ -147,17 +144,6 @@ function seguirDestino(destino) {
   setTimeout(() => { if (seguirReposicion === reposicionar) seguirReposicion = null; }, 4000);
 }
 
-// Enlaces al formulario (skip-link y CTAs): scroll y foco en el email (sirve también para teclado/lectores)
-const emailInput = document.getElementById('email');
-const waitlistSection = document.getElementById('sec-05');
-document.querySelectorAll('a[href="#sec-05"]').forEach(link =>
-  link.addEventListener('click', e => {
-    e.preventDefault();
-    scrollToElement(waitlistSection, { onComplete: () => emailInput.focus({ preventScroll: true }) });
-    seguirDestino(waitlistSection);
-  })
-);
-
 // Enlaces a las preguntas frecuentes: scroll a la sección y foco en ella
 const preguntasSection = document.getElementById('preguntas');
 document.querySelectorAll('a[href="#preguntas"]').forEach(link =>
@@ -169,11 +155,9 @@ document.querySelectorAll('a[href="#preguntas"]').forEach(link =>
 );
 
 // ---------- Índice de secciones ----------
-// #sec-05 ya tiene su handler (foco en el email). Acá van las otras secciones:
-// scroll con el mismo helper y foco en la sección (tienen tabindex="-1").
+// Scroll con el mismo helper y foco en la sección (tienen tabindex="-1").
 document.querySelectorAll('.indice a').forEach(link => {
   const id = link.getAttribute('href').slice(1);
-  if (id === 'sec-05') return;
   const target = document.getElementById(id);
   link.addEventListener('click', e => {
     e.preventDefault();
@@ -225,111 +209,6 @@ fetch(HEALTH_ENDPOINT, { cache: 'no-store' }).catch(() => {});
 // ---------- Productos del Drop 00 (fotos reales) ----------
 iniciarProductos(document.getElementById('prods'), reducedMotion);
 
-// ---------- Formulario de lista de espera ----------
-const form = document.getElementById('waitlist-form');
-const igInput = document.getElementById('ig');
-const submitBtn = form.querySelector('button[type="submit"]');
-const submitLabel = submitBtn.querySelector('.cta-label');
-const msg = document.getElementById('form-msg');
-const consentInput = document.getElementById('consent');
-const fieldsByName = { email: emailInput, instagram: igInput, consentimiento: consentInput };
-
-function setMessage(text, type = '') {
-  msg.className = type ? `msg ${type}` : 'msg';
-  msg.textContent = text;
-}
-
-function setLoading(loading) {
-  submitBtn.disabled = loading;
-  form.setAttribute('aria-busy', String(loading));
-  submitLabel.textContent = loading ? content.form.sending : content.form.submit;
-}
-
-function markInvalid(input, invalid) {
-  if (invalid) input.setAttribute('aria-invalid', 'true');
-  else input.removeAttribute('aria-invalid');
-}
-
-[emailInput, igInput].forEach(input => input.addEventListener('input', () => markInvalid(input, false)));
-consentInput.addEventListener('change', () => markInvalid(consentInput, false));
-
-function showFieldError(input, text) {
-  setMessage(text, 'error');
-  markInvalid(input, true);
-  input.focus();
-}
-
-// Origen de la visita para medir canales (p. ej. el QR de cada gimnasio: https://sitio/?origen=gym-olivos).
-// Se lee una sola vez al cargar. Solo minúsculas, números, guion y guion bajo, hasta 50 caracteres;
-// si falta o no cumple, se usa 'landing' (el valor de siempre).
-const DEFAULT_ORIGIN = 'landing';
-const ORIGIN_FORMAT = /^[a-z0-9_-]{1,50}$/;
-function readOrigin() {
-  const raw = new URLSearchParams(location.search).get('origen')?.trim().toLowerCase() ?? '';
-  return ORIGIN_FORMAT.test(raw) ? raw : DEFAULT_ORIGIN;
-}
-const visitOrigin = readOrigin();
-
-async function postWaitlist(payload) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  try {
-    return await fetch(WAITLIST_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  if (submitBtn.disabled) return;
-
-  // Chequeo rápido en el navegador; la API valida de nuevo (también el Instagram) y es la que manda
-  const email = emailInput.value.trim();
-  if (email === '' || !emailInput.checkValidity()) {
-    showFieldError(emailInput, content.form.invalidEmail);
-    return;
-  }
-
-  // Consentimiento expreso: la casilla viene destildada y la tilda la persona
-  if (!consentInput.checked) {
-    showFieldError(consentInput, content.form.consentRequired);
-    return;
-  }
-
-  markInvalid(emailInput, false);
-  markInvalid(igInput, false);
-  setMessage('');
-  setLoading(true);
-
-  try {
-    const res = await postWaitlist({ email, instagram: igInput.value, origen: visitOrigin, consentimiento: true });
-
-    // 200 = anotado. La API responde igual si el mail ya estaba, así que el mensaje es el mismo
-    if (res.ok) {
-      setMessage(content.form.success, 'success');
-      form.reset();
-    } else if (res.status === 400) {
-      const data = await res.json().catch(() => ({}));
-      showFieldError(fieldsByName[data.campo] || emailInput, data.error || content.form.invalidEmail);
-    } else if (res.status === 429) {
-      setMessage(content.form.rateLimited, 'error');
-    } else {
-      throw new Error(`HTTP ${res.status}`);
-    }
-  } catch (err) {
-    console.error('[VOW] Error al enviar a la lista de espera:', err.message);
-    setMessage(content.form.error, 'error');
-  } finally {
-    setLoading(false);
-  }
-});
-
 // Tienda del Drop 00: solo se muestra si el servidor tiene la venta abierta
 iniciarTienda(API_URL, () => {
   // Venta abierta: la tienda se anuncia como apartado propio (cinta, índice y botón del hero)
@@ -368,14 +247,3 @@ if (!marqueeTween) {
     pausaCinta.textContent = pausada ? 'Reanudar cinta' : 'Pausar cinta';
   });
 }
-
-// ---------- CTA fijo en celular ----------
-// Aparece al salir del hero y se oculta cuando ya se ve el formulario de acceso
-const ctaFijo = document.getElementById('cta-fijo');
-ctaFijo.hidden = false;
-const heroSection = document.getElementById('sec-01');
-let heroVisible = true;
-let accesoVisible = false;
-const actualizarCtaFijo = () => ctaFijo.classList.toggle('is-visible', !heroVisible && !accesoVisible);
-new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; actualizarCtaFijo(); }, { threshold: 0.15 }).observe(heroSection);
-new IntersectionObserver(([entry]) => { accesoVisible = entry.isIntersecting; actualizarCtaFijo(); }, { threshold: 0.2 }).observe(waitlistSection);

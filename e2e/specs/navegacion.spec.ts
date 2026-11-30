@@ -9,13 +9,6 @@ test.describe("Navegación y anclas", { tag: "@funcional" }, () => {
     await landing.abrir();
   });
 
-  test("el botón UNIRSE lleva al formulario y deja el foco en el email", async ({ landing, formulario }) => {
-    await landing.ctaUnirse.click();
-
-    await expect(formulario.email).toBeFocused();
-    await expect(formulario.email).toBeInViewport();
-  });
-
   test("el índice lleva a los productos y los marca como sección activa", async ({ page, landing }) => {
     test.skip((page.viewportSize()?.width ?? 0) < ANCHO_MINIMO_INDICE, "El índice solo existe desde 1200 px de ancho.");
     const linkDrop = landing.linkDelIndice("Ir al Drop 00");
@@ -28,14 +21,6 @@ test.describe("Navegación y anclas", { tag: "@funcional" }, () => {
     await expect(seccionDrop).toBeInViewport();
     await expect(linkDrop).toHaveAttribute("aria-current", "true");
     await expect(landing.linkDelIndice("Ir a la sección 01")).not.toHaveAttribute("aria-current");
-  });
-
-  test("el link a la política de privacidad abre la página propia en otra pestaña", async ({ page, formulario }) => {
-    const [pestania] = await Promise.all([page.context().waitForEvent("page"), formulario.linkPrivacidad.click()]);
-
-    await pestania.waitForLoadState();
-    await expect(pestania).toHaveURL(/\/privacidad\/$/);
-    await expect(pestania.getByRole("heading", { level: 1, name: textos.privacidad })).toBeVisible();
   });
 
   test("el pie enlaza a todos los documentos legales y al botón de arrepentimiento", async ({ page }) => {
