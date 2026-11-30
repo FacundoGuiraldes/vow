@@ -100,6 +100,11 @@ export async function construirProgramacion({ pool, env = process.env, fetchFn =
         const escapado = texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>");
         await correo.enviar({ para: env.MAIL_USUARIO, asunto, html: `<p>${escapado}</p>`, texto });
       },
+      // Quien compró recibe la confirmación con cómo coordinar la entrega por WhatsApp
+      avisarComprador: async ({ para, asunto, html, texto }) => {
+        if (!correo) return console.warn(`Pedido pagado (sin correo configurado para avisar al comprador ${para}).`);
+        await correo.enviar({ para, asunto, html, texto });
+      },
       cotizarEnvio: Number.isInteger(costoFijo) && costoFijo > 0 ? async () => ({ costo: costoFijo, servicio: "Correo Argentino" }) : null,
       urlPublica: env.URL_PUBLICA.replace(/\/$/, ""),
       urlLanding: env.URL_LANDING.replace(/\/$/, ""),

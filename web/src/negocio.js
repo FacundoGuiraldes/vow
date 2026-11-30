@@ -8,6 +8,8 @@ export const negocio = {
   condicionIva: 'Responsable Monotributo', // por ejemplo "Responsable Monotributo"
   domicilio: 'Gdor. Marcelino Ugarte 2257, B1636 Olivos, Provincia de Buenos Aires', // domicilio de atención (el mismo del retiro)
   email: 'vow2026ar@gmail.com',
+  // Canal oficial para coordinar el retiro y las consultas de los pedidos (mismo número que en src/pagos/contacto.js)
+  whatsapp: { numero: '5491122455638', visible: '+54 9 11 2245 5638' },
   instagram: 'vow_ar',
   pais: 'Argentina',
   // Punto de retiro en persona (se muestra en la tienda y en los términos)
