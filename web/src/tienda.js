@@ -4,6 +4,7 @@ import { negocio } from './negocio.js';
 import { fotoDe } from './fotos.js';
 import { TOPE_POR_LINEA, ajustarCarrito, maximoParaSumar } from './stock-carrito.js';
 
+const enlaceWhatsApp = mensaje => `https://wa.me/${negocio.whatsapp.numero}?text=${encodeURIComponent(mensaje)}`;
 const pesos = n => `$${n.toLocaleString('es-AR')}`;
 const COLORES = { gorra: ['negra', 'beige'], shaker: ['negro', 'claro'], medias: ['negro', 'hueso', 'beige'] };
 const TALLES = { grande: 'Grande (37 al 40)', super: 'Súper (41 al 44)' };
@@ -69,7 +70,11 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   const codigoMsg = document.getElementById('tienda-codigo-msg');
 
   const notaRetiro = document.getElementById('tienda-retiro-nota');
-  notaRetiro.textContent = `Retirás ${negocio.retiro.horario}, coordinando el horario con nosotros. Dirección: ${negocio.retiro.direccion}.`;
+  notaRetiro.replaceChildren(
+    `Retirás ${negocio.retiro.horario}. Dirección: ${negocio.retiro.direccion}. El día y la hora los coordinamos por WhatsApp (${negocio.whatsapp.visible}): `,
+    el('a', { href: enlaceWhatsApp('Hola! Compré en VOW y quiero coordinar el retiro.'), target: '_blank', rel: 'noopener noreferrer' }, 'escribinos'),
+    '.'
+  );
   if (!estado.envio) opcionEnvio.hidden = true;
   if (estado.codigos) codigoBloque.hidden = false;
   const consulta = document.getElementById('tienda-consulta');
@@ -272,13 +277,16 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
 function mostrarResultadoDePago() {
   const pago = new URLSearchParams(location.search).get('pago');
   const textos = {
-    ok: 'Pago recibido. Te escribimos por mail para coordinar la entrega.',
+    ok: 'Pago recibido. Te mandamos un mail con tu pedido. Para coordinar la entrega, escribinos por WhatsApp.',
     pendiente: 'Tu pago está pendiente de confirmación. Cuando se acredite, te escribimos.',
     error: 'No se pudo completar el pago. No se te cobró nada: podés intentar de nuevo.'
   };
   const aviso = document.getElementById('tienda-aviso');
   if (aviso && textos[pago]) {
     aviso.textContent = textos[pago];
+    if (pago === 'ok') {
+      aviso.append(' ', el('a', { href: enlaceWhatsApp('Hola! Acabo de comprar en VOW y quiero coordinar la entrega.'), target: '_blank', rel: 'noopener noreferrer' }, `Escribinos al ${negocio.whatsapp.visible}`), '.');
+    }
     aviso.hidden = false;
   }
 }

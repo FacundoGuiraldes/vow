@@ -116,6 +116,31 @@ describe("pedidos para enviar", () => {
     for (const parte of [/Pack Oath/, /gorra negra/, /Ana Pérez/, /ana@mail\.com/, /11 5555-1234/, /Salguero 100/, /CP 1425/, /5\.000/]) assert.match(avisos[0].texto, parte);
   });
 
+  test("quien compró recibe la confirmación con el WhatsApp para coordinar la entrega", async () => {
+    const { repo, mp } = await armar();
+    const r = await conEnvio(repo, mp);
+    const mails = [];
+    await confirmarPago({ repo, pago: pagoDe(r), avisarComprador: async (m) => mails.push(m) });
+    assert.equal(mails.length, 1);
+    assert.equal(mails[0].para, "ana@mail.com");
+    assert.match(mails[0].asunto, /recibimos tu pedido/);
+    for (const parte of [/Ana Pérez/, /Pack Oath/, /Salguero 100/, /WhatsApp/, /\+54 9 11 2245 5638/, /https:\/\/wa\.me\/5491122455638\?text=/]) assert.match(mails[0].texto, parte);
+    assert.match(mails[0].html, /wa\.me\/5491122455638/);
+  });
+
+  test("si el mail al comprador falla, la venta igual queda registrada", async () => {
+    const { repo, mp } = await armar();
+    const r = await conEnvio(repo, mp);
+    const error = console.error;
+    console.error = () => {};
+    try {
+      assert.equal(await confirmarPago({ repo, pago: pagoDe(r), avisarComprador: async () => { throw new Error("gmail caído"); } }), "venta registrada");
+    } finally {
+      console.error = error;
+    }
+    assert.equal((await pedidosParaEnviar(repo)).length, 1);
+  });
+
   test("si el mail falla, la venta igual queda registrada", async () => {
     const { repo, mp } = await armar();
     const r = await conEnvio(repo, mp);

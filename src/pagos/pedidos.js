@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { ErrorCodigo } from "../descuentos/codigos.js";
 import { ErrorInventario, PRODUCTOS, aplicarInventario, leerInventario, lineaDeVenta } from "../programacion/inventario.js";
 import { avisarCambioDeStock } from "../programacion/stock-eventos.js";
+import { RETIRO, WHATSAPP_VISIBLE, enlaceWhatsApp } from "./contacto.js";
 
 const CLAVE = "pedidos";
 const MAX_PEDIDOS = 300;
@@ -215,6 +216,28 @@ export function textoDeAvisoDePedido(id, pedido, { sinStock = false } = {}) {
   return lineas.filter((l, i, a) => l !== "" || (a[i - 1] !== "" && i < a.length - 1)).join("\n").trim();
 }
 
+const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// El mail que recibe quien compró cuando se aprueba el pago: qué compró y cómo se coordina la entrega (por WhatsApp, el canal oficial)
+export function armarMailComprador(id, pedido) {
+  const c = pedido.comprador;
+  const retira = pedido.entrega?.tipo !== "envio";
+  const productos = productosDelPedido(pedido);
+  const enlace = enlaceWhatsApp(`Hola! Compré en VOW (pedido ${id.slice(0, 8)}) y quiero coordinar ${retira ? "el retiro" : "mi pedido"}.`);
+  const entrega = retira
+    ? `Retiro en persona: ${RETIRO.direccion}, ${RETIRO.horario}. Para acordar el día y la hora, escribinos por WhatsApp (${WHATSAPP_VISIBLE}): ${enlace}`
+    : `Te lo enviamos a: ${direccionDelPedido(pedido.entrega)}. Cuando lo despachemos te pasamos el código de seguimiento por WhatsApp (${WHATSAPP_VISIBLE}): ${enlace}`;
+  const texto = [`Hola ${c.nombre}, gracias por tu compra en VOW. Recibimos tu pago de ${pesos(pedido.importe)}.`, "", "Tu pedido:", ...productos.map((p) => `· ${p}`), "", entrega, "", "VOW · Argentina"].join("\n");
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#0A0A0A;"><table role="presentation" width="100%" style="background:#0A0A0A;"><tr><td align="center" style="padding:32px 16px;"><table role="presentation" width="560" style="width:100%;max-width:560px;font-family:Arial,Helvetica,sans-serif;color:#ECE8E1;">
+<tr><td style="font-size:12px;letter-spacing:3px;color:#8C8378;text-transform:uppercase;padding-bottom:14px;">VOW · Tu pedido</td></tr>
+<tr><td style="font-size:26px;font-weight:bold;text-transform:uppercase;padding-bottom:18px;">Recibimos tu pago</td></tr>
+<tr><td style="font-size:16px;line-height:1.6;color:#CDBFA6;padding-bottom:18px;">Hola ${escapar(c.nombre)}, gracias por tu compra. Pagaste ${escapar(pesos(pedido.importe))}.<br><br><strong style="color:#ECE8E1;">Tu pedido:</strong><br>${productos.map((p) => `· ${escapar(p)}`).join("<br>")}</td></tr>
+<tr><td style="font-size:16px;line-height:1.6;color:#CDBFA6;padding-bottom:24px;">${retira ? `<strong style="color:#ECE8E1;">Retiro en persona:</strong> ${escapar(RETIRO.direccion)}, ${escapar(RETIRO.horario)}.<br>Para acordar el día y la hora, escribinos por WhatsApp.` : `<strong style="color:#ECE8E1;">Te lo enviamos a:</strong> ${escapar(direccionDelPedido(pedido.entrega))}.<br>Cuando lo despachemos te pasamos el código de seguimiento por WhatsApp.`}</td></tr>
+<tr><td style="padding-bottom:28px;"><a href="${escapar(enlace)}" style="display:inline-block;background:#ECE8E1;color:#0A0A0A;padding:16px 28px;font-weight:bold;letter-spacing:2px;text-decoration:none;text-transform:uppercase;font-size:13px;">Escribinos por WhatsApp</a><div style="font-size:12px;color:#8C8378;padding-top:10px;">${escapar(WHATSAPP_VISIBLE)}</div></td></tr>
+<tr><td style="font-size:11px;color:#8C8378;border-top:1px solid #1A1A1A;padding-top:16px;">VOW · Argentina</td></tr></table></td></tr></table></body></html>`;
+  return { asunto: "VOW: recibimos tu pedido", html, texto };
+}
+
 // Pedidos pagados que todavía no se despacharon, los más viejos primero
 export async function pedidosParaEnviar(repo) {
   const pedidos = await leerPedidos(repo);
@@ -249,7 +272,8 @@ export function marcarDespachado({ repo, id, seguimiento = "", ahora = Date.now(
 
 // pago: lo que devuelve GET /v1/payments/{id}. Devuelve un texto de lo que hizo.
 // avisarPedido({ asunto, texto }): se llama cuando entra un pedido pagado (un fallo al avisar nunca deshace la venta)
-export function confirmarPago({ repo, pago, codigos = null, avisarPedido = null, ahora = Date.now() }) {
+// avisarComprador({ para, asunto, html, texto }): el mail de confirmación a quien compró (un fallo tampoco deshace la venta)
+export function confirmarPago({ repo, pago, codigos = null, avisarPedido = null, avisarComprador = null, ahora = Date.now() }) {
   return enCola(async () => {
     const id = String(pago?.external_reference ?? "");
     const pedidos = await leerPedidos(repo);
@@ -275,6 +299,7 @@ export function confirmarPago({ repo, pago, codigos = null, avisarPedido = null,
       await guardarPedidos(repo, pedidos);
       if (pedido.codigo && codigos) await codigos.consumir(pedido.codigo, id);
       await avisar(avisarPedido, { asunto: `VOW: pedido pagado, hay que ${pedido.entrega?.tipo === "envio" ? "enviar" : "entregar"} (${pesos(pedido.importe)})`, texto: textoDeAvisoDePedido(id, pedidos[id]) });
+      await avisar(avisarComprador, { para: pedido.comprador.email, ...armarMailComprador(id, pedidos[id]) });
       return "venta registrada";
     } catch (error) {
       if (!(error instanceof ErrorInventario)) throw error;
