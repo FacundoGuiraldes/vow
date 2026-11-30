@@ -93,7 +93,9 @@ describe("pedido con código", () => {
 describe("mail y envío", () => {
   test("el mail lleva el código, el porcentaje, el vencimiento y la baja; escapa lo que corresponde", () => {
     const m = armarMail({ codigo: "VOW-K7P2Q9", porcentaje: 15, vence: "2026-11-15T12:00:00Z", urlLanding: "https://vow.test/", contacto: "vow@gmail.com" });
-    assert.equal(m.asunto, "Tu código para el Drop 00 de VOW");
+    assert.equal(m.asunto, "Ya abrió VOW: tu código para el Drop 00");
+    assert.match(m.texto, /Hoy lanzamos VOW/);
+    assert.match(m.html, /Ya abrió<br>el Drop 00/);
     assert.ok(!/display:\s*none|fonts\.googleapis/.test(m.html), "sin texto oculto ni fuentes externas");
     for (const parte of ["VOW-K7P2Q9", "15% de descuento", "15 de noviembre", "mailto:vow@gmail.com", "https://vow.test/#tienda", "https://vow.test/assets/logo-mail.png"]) assert.ok(m.html.includes(parte), parte);
     assert.ok(m.texto.includes("VOW-K7P2Q9"));
@@ -251,6 +253,7 @@ describe("códigos por drop", () => {
   test("el mail del Drop 01 lo dice y explica por qué lo recibe", () => {
     const m = armarMail({ codigo: "VOW-ABC234", porcentaje: 10, vence: null, urlLanding: "https://vow.test", contacto: "v@x.com", drop: "01" });
     assert.match(m.asunto, /Drop 01/);
+    assert.doesNotMatch(m.texto, /Hoy lanzamos VOW/);
     assert.match(m.texto, /antes del lanzamiento del Drop 00/);
     assert.doesNotMatch(armarMail({ codigo: "VOW-ABC234", porcentaje: 10, vence: null, urlLanding: "https://vow.test", contacto: "v@x.com" }).texto, /antes del lanzamiento/);
   });
