@@ -3,7 +3,7 @@
 import { negocio } from './negocio.js';
 import { fotoDe } from './fotos.js';
 import { TOPE_POR_LINEA, ajustarCarrito, maximoParaSumar } from './stock-carrito.js';
-import { descripcionOpciones, mensajePedido } from './pedido-whatsapp.js';
+import { MENSAJE_CONSULTA, descripcionOpciones, mensajePedido } from './pedido-whatsapp.js';
 
 const enlaceWhatsApp = mensaje => `https://wa.me/${negocio.whatsapp.numero}?text=${encodeURIComponent(mensaje)}`;
 const pesos = n => `$${n.toLocaleString('es-AR')}`;
@@ -55,7 +55,6 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   const form = document.getElementById('tienda-form');
   const mensaje = document.getElementById('tienda-msg');
   const botonPagar = document.getElementById('tienda-pagar');
-  const botonWhatsApp = document.getElementById('tienda-whatsapp');
   const bloqueEnvio = document.getElementById('tienda-envio-datos');
   const opcionEnvio = document.getElementById('tienda-opcion-envio');
   const carrito = []; // { producto, nombre, precio, cantidad, gorra?, shaker? }
@@ -93,7 +92,6 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
       );
     }
     botonPagar.disabled = carrito.length === 0;
-    botonWhatsApp.disabled = carrito.length === 0;
     for (const refrescar of refrescadores) refrescar(); // lo que queda para sumar depende de lo que ya está en el carrito
   }
 
@@ -229,17 +227,12 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     notaRetiro.hidden = envio;
   });
 
-  // Alternativa al pago online: abre WhatsApp con el pedido ya escrito. El stock y el precio los confirmamos por chat.
-  botonWhatsApp.addEventListener('click', () => {
-    if (!carrito.length) return;
-    const texto = mensajePedido({
-      lineas: carrito,
-      descuento,
-      codigo: codigoInput.value.trim(),
-      entrega: form.elements.entrega.value,
-      nombre: form.elements.nombre.value
-    });
-    window.open(enlaceWhatsApp(texto), '_blank', 'noopener,noreferrer');
+  // Botón fijo de WhatsApp: con el carrito armado abre el chat con el pedido escrito; vacío, abre una consulta.
+  // El stock y el precio de un pedido por WhatsApp los confirmamos por chat antes de cobrar.
+  document.getElementById('wa-flotante')?.addEventListener('click', (e) => {
+    e.currentTarget.href = enlaceWhatsApp(carrito.length
+      ? mensajePedido({ lineas: carrito, descuento, codigo: codigoInput.value.trim(), entrega: form.elements.entrega.value, nombre: form.elements.nombre.value })
+      : MENSAJE_CONSULTA);
   });
 
   form.addEventListener('submit', async e => {

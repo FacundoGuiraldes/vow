@@ -1,7 +1,9 @@
 // El mensaje que sale por WhatsApp tiene que reflejar el carrito tal cual: productos, opciones, total y entrega.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { descripcionOpciones, mensajePedido, precioConDescuento, totalProductos } from "../../web/src/pedido-whatsapp.js";
+import { readFileSync } from "node:fs";
+import { negocio } from "../../web/src/negocio.js";
+import { MENSAJE_CONSULTA, descripcionOpciones, mensajePedido, precioConDescuento, totalProductos } from "../../web/src/pedido-whatsapp.js";
 
 const lineas = [
   { nombre: "Gorra", precio: 27900, cantidad: 1, gorra: "negra" },
@@ -38,5 +40,12 @@ describe("pedido por WhatsApp", () => {
     assert.doesNotMatch(con, /Nombre:/);
     const sin = mensajePedido({ lineas, descuento: 0, codigo: "VOW-ABC123" });
     assert.doesNotMatch(sin, /código/);
+  });
+
+  test("el botón fijo del HTML apunta al número oficial con el mensaje de consulta", () => {
+    const html = readFileSync(new URL("../../web/index.html", import.meta.url), "utf8");
+    const href = html.match(/<a href="([^"]+)" id="wa-flotante"/)?.[1];
+    assert.ok(href, "falta el botón fijo de WhatsApp");
+    assert.equal(href, `https://wa.me/${negocio.whatsapp.numero}?text=${encodeURIComponent(MENSAJE_CONSULTA)}`);
   });
 });

@@ -1,6 +1,9 @@
 // Arma el texto del pedido para mandarlo por WhatsApp. Funciones puras: se prueban desde src/pagos.
 // linea del carrito: { nombre, precio, cantidad, gorra?, shaker?, medias?, talle? }
 
+// Mensaje del botón fijo cuando todavía no hay nada en el carrito
+export const MENSAJE_CONSULTA = '¡Hola VOW! Tengo una consulta.';
+
 const pesos = (n) => `$${n.toLocaleString('es-AR')}`;
 
 // "(negra)", "(hueso, talle grande)"...

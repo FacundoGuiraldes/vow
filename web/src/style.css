@@ -423,9 +423,6 @@ footer p { color: rgba(236,232,225,0.8); }
 .tienda__nota, .tienda__vacio { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.5; margin: 0; }
 .tienda__msg { min-height: 1.4em; font-family: var(--font-mono); font-size: 0.85rem; margin: 0; }
 .tienda__form .hero-btn { cursor: pointer; justify-content: center; }
-.tienda__whatsapp { min-height: 48px; padding: 12px 20px; border: 1.5px solid var(--black); background: transparent; color: var(--black); font-family: var(--font-mono); font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
-.tienda__whatsapp:hover:not(:disabled), .tienda__whatsapp:focus-visible { background: var(--black); color: var(--bone); }
-.tienda__whatsapp:disabled { opacity: 0.5; cursor: not-allowed; }
 .tienda__form .hero-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .tienda__codigo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; }
@@ -647,3 +644,15 @@ footer p { color: rgba(236,232,225,0.8); }
 .tienda__titulo { display: flex; align-items: center; gap: 16px; }
 .tienda__foto { width: 72px; height: 96px; object-fit: cover; background: #0A0A0A; flex: none; }
 .tienda__foto[hidden] { display: none; }
+
+/* ---------- Botón fijo de WhatsApp (consultas y pedidos) ---------- */
+.wa-flotante {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 700;
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: #128C7E; color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  transition: transform 160ms var(--ease-out, ease-out), box-shadow 160ms var(--ease-out, ease-out);
+}
+.wa-flotante:active { transform: scale(0.94); }
+.wa-flotante:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 5px #0A0A0A; }
+@media (hover: hover) and (pointer: fine) { .wa-flotante:hover { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .wa-flotante { transition: none; } }
