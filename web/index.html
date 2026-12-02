@@ -89,50 +89,57 @@
         <p class="tienda__sub">Drop 00. Elegí, pagá con Mercado Pago y retirás o te lo enviamos.</p>
       </div>
       <ul class="tienda__lista" id="tienda-lista"></ul>
-      <form id="tienda-form" class="tienda__form" novalidate>
-        <h3>Tu pedido</h3>
-        <div id="tienda-carrito" aria-live="polite"></div>
-        <fieldset class="tienda__entrega">
-          <legend>Entrega</legend>
-          <label><input type="radio" name="entrega" value="retiro" checked> Retiro en persona (Olivos)</label>
-          <p class="tienda__nota" id="tienda-retiro-nota"></p>
-          <label id="tienda-opcion-envio"><input type="radio" name="entrega" value="envio"> Envío a domicilio</label>
-        </fieldset>
-        <label>Nombre y apellido<input name="nombre" autocomplete="name" required maxlength="80"></label>
-        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
-        <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" required maxlength="30"></label>
-        <div class="tienda__codigo" id="tienda-codigo-bloque" hidden>
-          <label>Código de descuento (opcional)<input name="codigo" id="tienda-codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="VOW-XXXXXX"></label>
-          <button type="button" class="tienda__quitar" id="tienda-codigo-aplicar">Aplicar</button>
-          <p class="tienda__nota" id="tienda-codigo-msg" role="status"></p>
-          <details class="tienda__consulta" id="tienda-consulta" hidden>
-            <summary>¿Te anotaste en la lista de espera? Consultá tu código</summary>
-            <label>Mail con el que te anotaste<input type="email" id="tienda-consulta-email" autocomplete="email" maxlength="120"></label>
-            <button type="button" class="tienda__quitar" id="tienda-consulta-ver">Ver mi código</button>
-            <p class="tienda__nota" id="tienda-consulta-msg" role="status"></p>
+      <div class="tienda__barra" id="tienda-barra" hidden>
+        <p class="tienda__barra-resumen" id="tienda-barra-resumen" aria-live="polite"></p>
+        <button type="button" class="hero-btn tienda__barra-btn" id="tienda-abrir">Ver pedido</button>
+      </div>
+      <dialog class="tienda__panel" id="tienda-panel" aria-labelledby="tienda-panel-titulo">
+        <form id="tienda-form" class="tienda__form" novalidate>
+          <div class="tienda__panel-cab">
+            <h3 id="tienda-panel-titulo">Tu pedido</h3>
+            <button type="button" class="tienda__quitar" id="tienda-cerrar">Cerrar</button>
+          </div>
+          <div id="tienda-carrito" aria-live="polite"></div>
+          <fieldset class="tienda__entrega">
+            <legend>Entrega</legend>
+            <label><input type="radio" name="entrega" value="retiro" checked> Retiro en persona (Olivos)</label>
+            <p class="tienda__nota" id="tienda-retiro-nota"></p>
+            <label id="tienda-opcion-envio"><input type="radio" name="entrega" value="envio"> Envío a domicilio</label>
+          </fieldset>
+          <div id="tienda-envio-datos" hidden>
+            <label>Calle<input name="calle" autocomplete="address-line1" maxlength="80"></label>
+            <label>Número<input name="numero" maxlength="10"></label>
+            <label>Piso y departamento (opcional)<input name="piso" maxlength="20"></label>
+            <label>Código postal<input name="cp" autocomplete="postal-code" maxlength="10"></label>
+            <label>Localidad<input name="localidad" autocomplete="address-level2" maxlength="60"></label>
+            <label>Provincia<input name="provincia" autocomplete="address-level1" maxlength="40"></label>
+          </div>
+          <label>Nombre y apellido<input name="nombre" autocomplete="name" required maxlength="80"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+          <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" required maxlength="30"></label>
+          <details class="tienda__codigo" id="tienda-codigo-bloque" hidden>
+            <summary>Tengo un código de descuento</summary>
+            <div class="tienda__codigo-fila">
+              <label>Código<input name="codigo" id="tienda-codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="VOW-XXXXXX"></label>
+              <button type="button" class="tienda__quitar" id="tienda-codigo-aplicar">Aplicar</button>
+            </div>
+            <p class="tienda__nota" id="tienda-codigo-msg" role="status"></p>
+            <details class="tienda__consulta" id="tienda-consulta" hidden>
+              <summary>¿Te anotaste en la lista de espera? Consultá tu código</summary>
+              <label>Mail con el que te anotaste<input type="email" id="tienda-consulta-email" autocomplete="email" maxlength="120"></label>
+              <button type="button" class="tienda__quitar" id="tienda-consulta-ver">Ver mi código</button>
+              <p class="tienda__nota" id="tienda-consulta-msg" role="status"></p>
+            </details>
           </details>
-        </div>
-        <div id="tienda-envio-datos" hidden>
-          <label>Calle<input name="calle" autocomplete="address-line1" maxlength="80"></label>
-          <label>Número<input name="numero" maxlength="10"></label>
-          <label>Piso y departamento (opcional)<input name="piso" maxlength="20"></label>
-          <label>Código postal<input name="cp" autocomplete="postal-code" maxlength="10"></label>
-          <label>Localidad<input name="localidad" autocomplete="address-level2" maxlength="60"></label>
-          <label>Provincia<input name="provincia" autocomplete="address-level1" maxlength="40"></label>
-        </div>
-        <div class="consent consent--claro">
-          <input type="checkbox" id="tienda-consent" name="terminos" required>
-          <label for="tienda-consent">Leí y acepto los <a href="/terminos/" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>, la <a href="/reembolsos/" target="_blank" rel="noopener noreferrer">política de reembolsos</a> y la <a href="/privacidad/" target="_blank" rel="noopener noreferrer">política de privacidad</a>.</label>
-        </div>
-        <p class="tienda__nota">Pagás en Mercado Pago. Tus datos se usan solo para este pedido. Si te arrepentís, tenés el <a href="/arrepentimiento/" target="_blank" rel="noopener noreferrer">botón de arrepentimiento</a>.</p>
-        <p id="tienda-msg" class="tienda__msg" role="status"></p>
-        <button type="submit" id="tienda-pagar" class="hero-btn" disabled>Ir a pagar</button>
-        <ul class="tienda__confianza" aria-label="Cómo funciona la compra">
-          <li>Pago con Mercado Pago</li>
-          <li>Ves el precio final antes de pagar</li>
-          <li>Retiro en persona o envío, según el Drop</li>
-        </ul>
-      </form>
+          <div class="consent consent--claro">
+            <input type="checkbox" id="tienda-consent" name="terminos" required>
+            <label for="tienda-consent">Leí y acepto los <a href="/terminos/" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>, la <a href="/reembolsos/" target="_blank" rel="noopener noreferrer">política de reembolsos</a> y la <a href="/privacidad/" target="_blank" rel="noopener noreferrer">política de privacidad</a>.</label>
+          </div>
+          <p id="tienda-msg" class="tienda__msg" role="status"></p>
+          <button type="submit" id="tienda-pagar" class="hero-btn" disabled>Pagar con Mercado Pago</button>
+          <p class="tienda__nota">Pagás en Mercado Pago. Tus datos se usan solo para este pedido. Si te arrepentís, tenés el <a href="/arrepentimiento/" target="_blank" rel="noopener noreferrer">botón de arrepentimiento</a>.</p>
+        </form>
+      </dialog>
     </section>
 
     <section class="faq" id="preguntas" aria-labelledby="faq-title" tabindex="-1">
@@ -186,6 +193,10 @@
     </nav>
     <p>© 2026 VOW · Argentina</p>
   </footer>
+
+  <a href="https://wa.me/5491122455638?text=%C2%A1Hola%20VOW!%20Tengo%20una%20consulta." id="wa-flotante" class="wa-flotante" target="_blank" rel="noopener noreferrer" aria-label="Escribinos por WhatsApp">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.04 3C9.4 3 4 8.4 4 15.04c0 2.13.56 4.2 1.62 6.03L4 29l8.08-1.58a12 12 0 0 0 3.96.67h.01C22.7 28.09 28 22.69 28 16.05 28 9.4 22.68 3 16.04 3Zm0 22.1a9.9 9.9 0 0 1-3.37-.6l-.24-.09-4.8.94.98-4.67-.16-.25a9.9 9.9 0 0 1-1.52-5.29c0-5.5 4.48-9.98 9.99-9.98 5.5 0 9.98 4.48 9.98 9.98 0 5.5-4.47 9.96-9.96 9.96Zm5.47-7.46c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07a8.1 8.1 0 0 1-2.4-1.48 9 9 0 0 1-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
+  </a>
 
   <script type="module" src="/src/main.js"></script>
 </body>
