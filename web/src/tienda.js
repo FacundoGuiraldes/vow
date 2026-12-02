@@ -3,6 +3,7 @@
 import { negocio } from './negocio.js';
 import { fotoDe } from './fotos.js';
 import { TOPE_POR_LINEA, ajustarCarrito, maximoParaSumar } from './stock-carrito.js';
+import { descripcionOpciones, mensajePedido } from './pedido-whatsapp.js';
 
 const enlaceWhatsApp = mensaje => `https://wa.me/${negocio.whatsapp.numero}?text=${encodeURIComponent(mensaje)}`;
 const pesos = n => `$${n.toLocaleString('es-AR')}`;
@@ -10,13 +11,6 @@ const COLORES = { gorra: ['negra', 'beige'], shaker: ['negro', 'claro'], medias:
 const TALLES = { grande: 'Grande (37 al 40)', super: 'Súper (41 al 44)' };
 const CAMPOS = ['gorra', 'shaker', 'medias', 'talle'];
 const REQUEST_TIMEOUT_MS = 15000;
-
-// "(negra)", "(hueso, talle grande)"...
-function descripcionOpciones(l) {
-  const partes = [l.gorra && `gorra ${l.gorra}`, l.shaker && `shaker ${l.shaker}`, l.medias && `medias ${l.medias}`].filter(Boolean);
-  if (l.talle) partes.push(`talle ${l.talle === 'super' ? 'súper' : l.talle}`);
-  return partes.length ? ` (${partes.join(', ')})` : '';
-}
 
 function el(tag, props = {}, ...hijos) {
   const nodo = document.createElement(tag);
@@ -61,6 +55,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   const form = document.getElementById('tienda-form');
   const mensaje = document.getElementById('tienda-msg');
   const botonPagar = document.getElementById('tienda-pagar');
+  const botonWhatsApp = document.getElementById('tienda-whatsapp');
   const bloqueEnvio = document.getElementById('tienda-envio-datos');
   const opcionEnvio = document.getElementById('tienda-opcion-envio');
   const carrito = []; // { producto, nombre, precio, cantidad, gorra?, shaker? }
@@ -98,6 +93,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
       );
     }
     botonPagar.disabled = carrito.length === 0;
+    botonWhatsApp.disabled = carrito.length === 0;
     for (const refrescar of refrescadores) refrescar(); // lo que queda para sumar depende de lo que ya está en el carrito
   }
 
@@ -231,6 +227,19 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     const envio = form.elements.entrega.value === 'envio';
     bloqueEnvio.hidden = !envio;
     notaRetiro.hidden = envio;
+  });
+
+  // Alternativa al pago online: abre WhatsApp con el pedido ya escrito. El stock y el precio los confirmamos por chat.
+  botonWhatsApp.addEventListener('click', () => {
+    if (!carrito.length) return;
+    const texto = mensajePedido({
+      lineas: carrito,
+      descuento,
+      codigo: codigoInput.value.trim(),
+      entrega: form.elements.entrega.value,
+      nombre: form.elements.nombre.value
+    });
+    window.open(enlaceWhatsApp(texto), '_blank', 'noopener,noreferrer');
   });
 
   form.addEventListener('submit', async e => {
