@@ -638,12 +638,32 @@ footer p { color: rgba(236,232,225,0.8); }
 @media (prefers-reduced-motion: reduce) { .wa-flotante { transition: none; } }
 
 /* ---------- Tienda: tarjetas, barra de pedido y panel de compra ---------- */
-.tienda__lista { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 20px; }
-@media (min-width: 640px) { .tienda__lista { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1024px) { .tienda__lista { grid-template-columns: repeat(3, 1fr); } }
-.tienda__producto { display: flex; flex-direction: column; border: 1px solid var(--black); background: rgba(236,232,225,0.04); }
-.tienda__foto { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #0A0A0A; display: block; }
-.tienda__foto[hidden] { display: none; }
+.tienda__lista { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 640px) { .tienda__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .tienda__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tienda__producto { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--black); background: rgba(236,232,225,0.04); }
+/* Galería de la tarjeta */
+.galeria { background: #0A0A0A; min-width: 0; }
+.galeria__pista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.galeria__pista::-webkit-scrollbar { display: none; }
+.galeria__pista:focus-visible { outline: 2px solid var(--bordo); outline-offset: -2px; }
+.galeria__slide { flex: 0 0 100%; aspect-ratio: 3 / 4; scroll-snap-align: start; background: #0A0A0A; }
+.galeria__slide > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.galeria__conjunto { display: grid; gap: 2px; width: 100%; height: 100%; }
+.galeria__conjunto img { width: 100%; height: 100%; object-fit: cover; display: block; min-width: 0; min-height: 0; }
+.galeria__conjunto--2 { grid-template-columns: 1fr 1fr; }
+.galeria__conjunto--3 { grid-template-columns: 1.4fr 1fr; grid-template-rows: 1fr 1fr; }
+.galeria__conjunto--3 img:first-child { grid-row: 1 / span 2; }
+.galeria__minis { display: flex; gap: 6px; padding: 8px; overflow-x: auto; scrollbar-width: none; }
+.galeria__mini { flex: none; width: 52px; height: 68px; padding: 0; border: 1.5px solid transparent; background: #0A0A0A; cursor: pointer; opacity: 0.6; overflow: hidden; }
+.galeria__mini[aria-current="true"] { border-color: #ECE8E1; opacity: 1; }
+.galeria__mini:focus-visible { outline: 2px solid var(--bordo); outline-offset: 2px; }
+.galeria__mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.galeria__miniconjunto { display: grid; gap: 1px; width: 100%; height: 100%; }
+.galeria__miniconjunto--2 { grid-template-columns: 1fr 1fr; }
+.galeria__miniconjunto--3 { grid-template-columns: 1.4fr 1fr; grid-template-rows: 1fr 1fr; }
+.galeria__miniconjunto--3 img:first-child { grid-row: 1 / span 2; }
+.galeria__miniconjunto img { min-width: 0; min-height: 0; }
 .tienda__info { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .tienda__info h3 { font-family: var(--font-title); font-size: 1.05rem; text-transform: uppercase; margin: 0; }
 .tienda__info .tienda__precio { margin: 0; }

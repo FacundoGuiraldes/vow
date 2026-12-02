@@ -1,7 +1,7 @@
 // Tienda del Drop 00: aparece solo si la API dice que la venta está abierta (VENTA_ABIERTA=1 en el servidor).
 // El navegador solo manda qué quiere y a dónde: el precio lo calcula el servidor, y el pago se hace en Mercado Pago.
 import { negocio } from './negocio.js';
-import { ALT, fotoDe } from './fotos.js';
+import { diapositivas } from './fotos.js';
 import { ajustarCarrito, maximoParaSumar } from './stock-carrito.js';
 import { MENSAJE_CONSULTA, descripcionOpciones, mensajePedido, precioConDescuento, totalProductos } from './pedido-whatsapp.js';
 
@@ -151,6 +151,39 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     return { nodo: el('div', { class: 'tienda__fila', role: 'group', 'aria-label': etiqueta }, botones), pintar };
   }
 
+  // Galería de una tarjeta: pista con deslizamiento (scroll-snap) y miniaturas. Se rearma solo si cambian las fotos (al cambiar de color).
+  function crearGaleria(p) {
+    const pista = el('div', { class: 'galeria__pista', tabindex: '0', role: 'group', 'aria-label': `Fotos de ${p.nombre}` });
+    const minis = el('div', { class: 'galeria__minis' });
+    let firma = '';
+    let lista = [];
+    const ir = (i) => {
+      const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      pista.scrollTo({ left: i * pista.clientWidth, behavior: reducido ? 'auto' : 'smooth' });
+    };
+    const marcar = () => {
+      const i = pista.clientWidth ? Math.round(pista.scrollLeft / pista.clientWidth) : 0;
+      [...minis.children].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    };
+    pista.addEventListener('scroll', () => { cancelAnimationFrame(pista._raf); pista._raf = requestAnimationFrame(marcar); }, { passive: true });
+    const conjuntoEl = (d, clase) => el('div', { class: `${clase} galeria__conjunto galeria__conjunto--${d.fotos.length}` }, d.fotos.map(src => el('img', { src, alt: '', loading: 'lazy', decoding: 'async' })));
+    return {
+      nodo: el('div', { class: 'galeria' }, pista, minis),
+      pintar(colores) {
+        const nuevas = diapositivas(p.pide, colores);
+        const f = JSON.stringify(nuevas);
+        if (f === firma) return;
+        firma = f; lista = nuevas;
+        pista.replaceChildren(...nuevas.map((d, i) => d.tipo === 'conjunto'
+          ? el('div', { class: 'galeria__slide', role: 'img', 'aria-label': d.alt }, conjuntoEl(d, 'galeria__portada'))
+          : el('div', { class: 'galeria__slide' }, el('img', { src: d.src, alt: d.alt, width: '300', height: '400', loading: i === 0 ? 'eager' : 'lazy', decoding: 'async' }))));
+        minis.replaceChildren(...nuevas.map((d, i) => el('button', { type: 'button', class: 'galeria__mini', 'aria-label': d.tipo === 'conjunto' ? 'Ver el conjunto completo' : `Ver ${d.alt}`, onclick: () => ir(i) },
+          d.tipo === 'conjunto' ? conjuntoEl(d, 'galeria__miniconjunto') : el('img', { src: d.src, alt: '', loading: 'lazy', decoding: 'async' }))));
+        marcar();
+      }
+    };
+  }
+
   // Se dibuja de nuevo cada vez que llega un estado (al cargar y en vivo). Lo elegido queda en `eleccion`.
   function dibujarProductos() {
     lista.replaceChildren();
@@ -163,8 +196,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
         const talles = fila('Talle de las medias', Object.keys(TALLES).map(t => ({ valor: t, texto: TALLES[t], hay: () => Boolean(estado.colores.medias[colorDe(p, 'medias')]?.[t]) })), () => talleDe(p), (t) => { eleccion[`${p.id}:talle`] = t; refrescar(); });
         return [colores, talles];
       });
-      const grupoFoto = p.pide[0];
-      const foto = el('img', { class: 'tienda__foto', alt: '', width: '300', height: '400', loading: 'lazy', decoding: 'async' });
+      const galeria = crearGaleria(p);
       const enPedidoEl = el('p', { class: 'tienda__enpedido', hidden: true });
       const agregar = el('button', { type: 'button', class: 'tienda__agregar', disabled: !p.disponible }, p.disponible ? 'Agregar' : 'Agotado');
       let aviso = null;
@@ -184,8 +216,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
       function refrescar() {
         for (const f of filas) f.pintar();
         const colores = eleccionesDe(p);
-        const src = fotoDe(grupoFoto, colores[grupoFoto]);
-        if (src) { foto.hidden = false; if (foto.getAttribute('src') !== src) foto.src = src; foto.alt = ALT[grupoFoto]?.(colores[grupoFoto]) ?? ''; } else foto.hidden = true;
+        galeria.pintar(colores);
         const tope = maximoParaSumar(p, colores, estado.maximos, carrito, estado.productos);
         agregar.disabled = tope < 1;
         if (!aviso || agregar.textContent !== 'Agregado ✓') agregar.textContent = tope >= 1 ? 'Agregar' : (p.disponible ? 'Ya sumaste todo lo que hay' : 'Agotado');
@@ -195,7 +226,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
       }
       refrescadores.push(refrescar);
       lista.append(el('li', { class: 'tienda__producto' },
-        foto,
+        galeria.nodo,
         el('div', { class: 'tienda__info' },
           el('h3', {}, p.nombre),
           el('p', { class: 'tienda__precio' }, pesos(p.precio)),
