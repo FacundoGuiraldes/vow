@@ -89,50 +89,57 @@
         <p class="tienda__sub">Drop 00. Elegí, pagá con Mercado Pago y retirás o te lo enviamos.</p>
       </div>
       <ul class="tienda__lista" id="tienda-lista"></ul>
-      <form id="tienda-form" class="tienda__form" novalidate>
-        <h3>Tu pedido</h3>
-        <div id="tienda-carrito" aria-live="polite"></div>
-        <fieldset class="tienda__entrega">
-          <legend>Entrega</legend>
-          <label><input type="radio" name="entrega" value="retiro" checked> Retiro en persona (Olivos)</label>
-          <p class="tienda__nota" id="tienda-retiro-nota"></p>
-          <label id="tienda-opcion-envio"><input type="radio" name="entrega" value="envio"> Envío a domicilio</label>
-        </fieldset>
-        <label>Nombre y apellido<input name="nombre" autocomplete="name" required maxlength="80"></label>
-        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
-        <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" required maxlength="30"></label>
-        <div class="tienda__codigo" id="tienda-codigo-bloque" hidden>
-          <label>Código de descuento (opcional)<input name="codigo" id="tienda-codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="VOW-XXXXXX"></label>
-          <button type="button" class="tienda__quitar" id="tienda-codigo-aplicar">Aplicar</button>
-          <p class="tienda__nota" id="tienda-codigo-msg" role="status"></p>
-          <details class="tienda__consulta" id="tienda-consulta" hidden>
-            <summary>¿Te anotaste en la lista de espera? Consultá tu código</summary>
-            <label>Mail con el que te anotaste<input type="email" id="tienda-consulta-email" autocomplete="email" maxlength="120"></label>
-            <button type="button" class="tienda__quitar" id="tienda-consulta-ver">Ver mi código</button>
-            <p class="tienda__nota" id="tienda-consulta-msg" role="status"></p>
+      <div class="tienda__barra" id="tienda-barra" hidden>
+        <p class="tienda__barra-resumen" id="tienda-barra-resumen" aria-live="polite"></p>
+        <button type="button" class="hero-btn tienda__barra-btn" id="tienda-abrir">Ver pedido</button>
+      </div>
+      <dialog class="tienda__panel" id="tienda-panel" aria-labelledby="tienda-panel-titulo">
+        <form id="tienda-form" class="tienda__form" novalidate>
+          <div class="tienda__panel-cab">
+            <h3 id="tienda-panel-titulo">Tu pedido</h3>
+            <button type="button" class="tienda__quitar" id="tienda-cerrar">Cerrar</button>
+          </div>
+          <div id="tienda-carrito" aria-live="polite"></div>
+          <fieldset class="tienda__entrega">
+            <legend>Entrega</legend>
+            <label><input type="radio" name="entrega" value="retiro" checked> Retiro en persona (Olivos)</label>
+            <p class="tienda__nota" id="tienda-retiro-nota"></p>
+            <label id="tienda-opcion-envio"><input type="radio" name="entrega" value="envio"> Envío a domicilio</label>
+          </fieldset>
+          <div id="tienda-envio-datos" hidden>
+            <label>Calle<input name="calle" autocomplete="address-line1" maxlength="80"></label>
+            <label>Número<input name="numero" maxlength="10"></label>
+            <label>Piso y departamento (opcional)<input name="piso" maxlength="20"></label>
+            <label>Código postal<input name="cp" autocomplete="postal-code" maxlength="10"></label>
+            <label>Localidad<input name="localidad" autocomplete="address-level2" maxlength="60"></label>
+            <label>Provincia<input name="provincia" autocomplete="address-level1" maxlength="40"></label>
+          </div>
+          <label>Nombre y apellido<input name="nombre" autocomplete="name" required maxlength="80"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+          <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" required maxlength="30"></label>
+          <details class="tienda__codigo" id="tienda-codigo-bloque" hidden>
+            <summary>Tengo un código de descuento</summary>
+            <div class="tienda__codigo-fila">
+              <label>Código<input name="codigo" id="tienda-codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="VOW-XXXXXX"></label>
+              <button type="button" class="tienda__quitar" id="tienda-codigo-aplicar">Aplicar</button>
+            </div>
+            <p class="tienda__nota" id="tienda-codigo-msg" role="status"></p>
+            <details class="tienda__consulta" id="tienda-consulta" hidden>
+              <summary>¿Te anotaste en la lista de espera? Consultá tu código</summary>
+              <label>Mail con el que te anotaste<input type="email" id="tienda-consulta-email" autocomplete="email" maxlength="120"></label>
+              <button type="button" class="tienda__quitar" id="tienda-consulta-ver">Ver mi código</button>
+              <p class="tienda__nota" id="tienda-consulta-msg" role="status"></p>
+            </details>
           </details>
-        </div>
-        <div id="tienda-envio-datos" hidden>
-          <label>Calle<input name="calle" autocomplete="address-line1" maxlength="80"></label>
-          <label>Número<input name="numero" maxlength="10"></label>
-          <label>Piso y departamento (opcional)<input name="piso" maxlength="20"></label>
-          <label>Código postal<input name="cp" autocomplete="postal-code" maxlength="10"></label>
-          <label>Localidad<input name="localidad" autocomplete="address-level2" maxlength="60"></label>
-          <label>Provincia<input name="provincia" autocomplete="address-level1" maxlength="40"></label>
-        </div>
-        <div class="consent consent--claro">
-          <input type="checkbox" id="tienda-consent" name="terminos" required>
-          <label for="tienda-consent">Leí y acepto los <a href="/terminos/" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>, la <a href="/reembolsos/" target="_blank" rel="noopener noreferrer">política de reembolsos</a> y la <a href="/privacidad/" target="_blank" rel="noopener noreferrer">política de privacidad</a>.</label>
-        </div>
-        <p class="tienda__nota">Pagás en Mercado Pago. Tus datos se usan solo para este pedido. Si te arrepentís, tenés el <a href="/arrepentimiento/" target="_blank" rel="noopener noreferrer">botón de arrepentimiento</a>.</p>
-        <p id="tienda-msg" class="tienda__msg" role="status"></p>
-        <button type="submit" id="tienda-pagar" class="hero-btn" disabled>Ir a pagar</button>
-        <ul class="tienda__confianza" aria-label="Cómo funciona la compra">
-          <li>Pago con Mercado Pago</li>
-          <li>Ves el precio final antes de pagar</li>
-          <li>Retiro en persona o envío, según el Drop</li>
-        </ul>
-      </form>
+          <div class="consent consent--claro">
+            <input type="checkbox" id="tienda-consent" name="terminos" required>
+            <label for="tienda-consent">Leí y acepto los <a href="/terminos/" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>, la <a href="/reembolsos/" target="_blank" rel="noopener noreferrer">política de reembolsos</a> y la <a href="/privacidad/" target="_blank" rel="noopener noreferrer">política de privacidad</a>.</label>
+          </div>
+          <p id="tienda-msg" class="tienda__msg" role="status"></p>
+          <button type="submit" id="tienda-pagar" class="hero-btn" disabled>Pagar con Mercado Pago</button>
+          <p class="tienda__nota">Pagás en Mercado Pago. Tus datos se usan solo para este pedido. Si te arrepentís, tenés el <a href="/arrepentimiento/" target="_blank" rel="noopener noreferrer">botón de arrepentimiento</a>.</p>
+        </form>
+      </dialog>
     </section>
 
     <section class="faq" id="preguntas" aria-labelledby="faq-title" tabindex="-1">

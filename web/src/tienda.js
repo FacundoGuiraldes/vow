@@ -1,9 +1,9 @@
 // Tienda del Drop 00: aparece solo si la API dice que la venta está abierta (VENTA_ABIERTA=1 en el servidor).
 // El navegador solo manda qué quiere y a dónde: el precio lo calcula el servidor, y el pago se hace en Mercado Pago.
 import { negocio } from './negocio.js';
-import { fotoDe } from './fotos.js';
-import { TOPE_POR_LINEA, ajustarCarrito, maximoParaSumar } from './stock-carrito.js';
-import { MENSAJE_CONSULTA, descripcionOpciones, mensajePedido } from './pedido-whatsapp.js';
+import { ALT, fotoDe } from './fotos.js';
+import { ajustarCarrito, maximoParaSumar } from './stock-carrito.js';
+import { MENSAJE_CONSULTA, descripcionOpciones, mensajePedido, precioConDescuento, totalProductos } from './pedido-whatsapp.js';
 
 const enlaceWhatsApp = mensaje => `https://wa.me/${negocio.whatsapp.numero}?text=${encodeURIComponent(mensaje)}`;
 const pesos = n => `$${n.toLocaleString('es-AR')}`;
@@ -74,103 +74,138 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   const consulta = document.getElementById('tienda-consulta');
   if (estado.consultaCodigo) consulta.hidden = false;
 
-  let refrescadores = []; // uno por producto: ajusta cantidad máxima y botón según stock y carrito
+  const barra = document.getElementById('tienda-barra');
+  const barraResumen = document.getElementById('tienda-barra-resumen');
+  const panel = document.getElementById('tienda-panel');
+  const abrirPanel = () => { if (carrito.length && !panel.open) panel.showModal(); };
+  const cerrarPanel = () => { if (panel.open) panel.close(); };
+  document.getElementById('tienda-abrir').addEventListener('click', abrirPanel);
+  document.getElementById('tienda-cerrar').addEventListener('click', cerrarPanel);
+  panel.addEventListener('click', e => { if (e.target === panel) cerrarPanel(); }); // tocar afuera cierra
+  panel.addEventListener('close', () => dibujarCarrito());
+
+  const eleccion = {}; // `${producto}:${grupo}` -> lo que la persona eligió (se conserva aunque cambie el stock)
+  const hayColor = (grupo, color) => (grupo === 'medias' ? Object.values(estado.colores.medias[color] ?? {}).some(Boolean) : Boolean(estado.colores[grupo][color]));
+  const colorDe = (p, grupo) => {
+    const previo = eleccion[`${p.id}:${grupo}`];
+    return previo && hayColor(grupo, previo) ? previo : (COLORES[grupo].find(c => hayColor(grupo, c)) ?? COLORES[grupo][0]);
+  };
+  const talleDe = (p) => {
+    const previo = eleccion[`${p.id}:talle`];
+    const hay = t => Boolean(estado.colores.medias[colorDe(p, 'medias')]?.[t]);
+    return previo && hay(previo) ? previo : (Object.keys(TALLES).find(hay) ?? 'grande');
+  };
+  const eleccionesDe = (p) => Object.fromEntries(p.pide.flatMap(grupo => (grupo === 'medias' ? [[grupo, colorDe(p, grupo)], ['talle', talleDe(p)]] : [[grupo, colorDe(p, grupo)]])));
+  const enPedido = (id) => carrito.filter(l => l.producto === id).reduce((a, l) => a + l.cantidad, 0);
+
+  let refrescadores = []; // uno por tarjeta: pinta la elección, la foto y el botón según stock y pedido
   function dibujarCarrito() {
     carritoEl.replaceChildren();
     if (!carrito.length) {
       carritoEl.append(el('p', { class: 'tienda__vacio' }, 'Todavía no sumaste nada.'));
+      cerrarPanel();
     } else {
-      const total = carrito.reduce((a, l) => a + l.precio * l.cantidad, 0);
+      const total = totalProductos(carrito, descuento);
+      const sinDescuento = totalProductos(carrito, 0);
       carritoEl.append(
-        el('ul', { class: 'tienda__lineas' }, carrito.map((l, i) => el('li', {},
-          el('span', {}, `${l.cantidad} × ${l.nombre}${descripcionOpciones(l)}`),
-          el('span', {}, pesos(l.precio * l.cantidad)),
-          el('button', { type: 'button', class: 'tienda__quitar', 'aria-label': `Quitar ${l.nombre}`, onclick: () => { carrito.splice(i, 1); dibujarCarrito(); } }, 'Quitar')))),
-        ...(descuento ? [el('p', { class: 'tienda__total' }, el('span', {}, `Descuento VOW (${descuento}%)`), el('strong', {}, `− ${pesos(total - carrito.reduce((a, l) => a + Math.round(l.precio * (100 - descuento) / 100) * l.cantidad, 0))}`))] : []),
-        el('p', { class: 'tienda__total' }, el('span', {}, 'Productos'), el('strong', {}, pesos(descuento ? carrito.reduce((a, l) => a + Math.round(l.precio * (100 - descuento) / 100) * l.cantidad, 0) : total))),
+        el('ul', { class: 'tienda__lineas' }, carrito.map((l, i) => {
+          const producto = estado.productos.find(p => p.id === l.producto);
+          const mas = el('button', { type: 'button', class: 'tienda__paso', 'aria-label': `Sumar una unidad de ${l.nombre}`, onclick: () => {
+            if (producto && maximoParaSumar(producto, l, estado.maximos, carrito, estado.productos) >= 1) { l.cantidad += 1; dibujarCarrito(); }
+          } }, '+');
+          return el('li', {},
+            el('span', { class: 'tienda__linea-nombre' }, `${l.nombre}${descripcionOpciones(l)}`),
+            el('span', { class: 'tienda__cantidad' },
+              el('button', { type: 'button', class: 'tienda__paso', 'aria-label': `Quitar una unidad de ${l.nombre}`, onclick: () => { if (l.cantidad > 1) l.cantidad -= 1; else carrito.splice(i, 1); dibujarCarrito(); } }, '−'),
+              el('strong', { 'aria-label': `${l.cantidad} unidades` }, String(l.cantidad)),
+              mas),
+            el('span', { class: 'tienda__linea-precio' }, pesos(precioConDescuento(l.precio, descuento) * l.cantidad)));
+        })),
+        ...(descuento ? [el('p', { class: 'tienda__total' }, el('span', {}, `Descuento VOW (${descuento}%)`), el('strong', {}, `− ${pesos(sinDescuento - total)}`))] : []),
+        el('p', { class: 'tienda__total' }, el('span', {}, 'Total productos'), el('strong', {}, pesos(total))),
         el('p', { class: 'tienda__nota' }, 'El envío, si lo elegís, se suma al pagar.')
       );
     }
     botonPagar.disabled = carrito.length === 0;
-    for (const refrescar of refrescadores) refrescar(); // lo que queda para sumar depende de lo que ya está en el carrito
+    // Barra fija con el resumen: solo con algo en el pedido y con el panel cerrado
+    const unidades = carrito.reduce((a, l) => a + l.cantidad, 0);
+    barra.hidden = carrito.length === 0 || panel.open;
+    document.body.classList.toggle('tienda-con-barra', !barra.hidden);
+    barraResumen.textContent = unidades ? `${unidades} ${unidades === 1 ? 'producto' : 'productos'} · ${pesos(totalProductos(carrito, descuento))}` : '';
+    for (const refrescar of refrescadores) refrescar(); // lo que queda para sumar depende de lo que ya está en el pedido
   }
 
-  // Se dibuja de nuevo cada vez que llega un estado (al cargar y en vivo). Se conserva lo que la persona ya eligió.
+  // Una fila de botones para elegir color o talle: se pinta en el lugar (sin rearmar) para no perder el foco
+  function fila(etiqueta, opciones, actual, elegir) {
+    const botones = opciones.map(o => el('button', { type: 'button', class: 'chip', 'data-valor': o.valor, onclick: () => elegir(o.valor) }, o.texto));
+    const pintar = () => {
+      const valor = actual();
+      botones.forEach((b, i) => {
+        const o = opciones[i];
+        const hay = o.hay();
+        b.setAttribute('aria-pressed', String(o.valor === valor));
+        b.disabled = !hay;
+        b.textContent = hay ? o.texto : `${o.texto} · agotado`;
+      });
+    };
+    return { nodo: el('div', { class: 'tienda__fila', role: 'group', 'aria-label': etiqueta }, botones), pintar };
+  }
+
+  // Se dibuja de nuevo cada vez que llega un estado (al cargar y en vivo). Lo elegido queda en `eleccion`.
   function dibujarProductos() {
-    const elegido = {};
-    for (const s of lista.querySelectorAll('select[data-producto]')) elegido[`${s.dataset.producto}:${s.name}`] = s.value;
-    const cantidades = {};
-    for (const c of lista.querySelectorAll('input[data-producto]')) cantidades[c.dataset.producto] = c.value;
     lista.replaceChildren();
     refrescadores = [];
     for (const p of estado.productos) {
-      const selects = p.pide.flatMap(grupo => {
-        const hayColor = (color) => (grupo === 'medias' ? Object.values(estado.colores.medias[color]).some(Boolean) : estado.colores[grupo][color]);
-        const etiqueta = { gorra: 'la gorra', shaker: 'el shaker', medias: 'las medias' }[grupo];
-        const select = el('select', { 'aria-label': `Color de ${etiqueta}`, name: grupo, 'data-producto': p.id },
-          COLORES[grupo].map(color => el('option', { value: color, disabled: !hayColor(color) }, hayColor(color) ? color : `${color} (agotado)`)));
-        const primero = COLORES[grupo].find(hayColor);
-        if (primero) select.value = primero;
-        const previo = elegido[`${p.id}:${grupo}`];
-        if (previo && hayColor(previo)) select.value = previo;
-        if (grupo !== 'medias') return [select];
-        // Talle: solo los que quedan en el color elegido
-        const talle = el('select', { 'aria-label': 'Talle de las medias', name: 'talle', 'data-producto': p.id });
-        const dibujarTalles = () => {
-          const previoTalle = talle.value || elegido[`${p.id}:talle`];
-          talle.replaceChildren(...Object.keys(TALLES).map(t => {
-            const hay = Boolean(estado.colores.medias[select.value]?.[t]);
-            return el('option', { value: t, disabled: !hay }, hay ? TALLES[t] : `${TALLES[t]} (agotado)`);
-          }));
-          const libre = Object.keys(TALLES).find(t => estado.colores.medias[select.value]?.[t]);
-          talle.value = previoTalle && estado.colores.medias[select.value]?.[previoTalle] ? previoTalle : (libre ?? 'grande');
-        };
-        dibujarTalles();
-        select.addEventListener('change', () => { dibujarTalles(); talle.dispatchEvent(new Event('change')); });
-        return [select, talle];
+      const filas = p.pide.flatMap(grupo => {
+        const etiqueta = { gorra: 'Color de la gorra', shaker: 'Color del shaker', medias: 'Color de las medias' }[grupo];
+        const colores = fila(etiqueta, COLORES[grupo].map(c => ({ valor: c, texto: c, hay: () => hayColor(grupo, c) })), () => colorDe(p, grupo), (c) => { eleccion[`${p.id}:${grupo}`] = c; refrescar(); });
+        if (grupo !== 'medias') return [colores];
+        const talles = fila('Talle de las medias', Object.keys(TALLES).map(t => ({ valor: t, texto: TALLES[t], hay: () => Boolean(estado.colores.medias[colorDe(p, 'medias')]?.[t]) })), () => talleDe(p), (t) => { eleccion[`${p.id}:talle`] = t; refrescar(); });
+        return [colores, talles];
       });
-      const cantidad = el('input', { type: 'number', min: '1', max: String(TOPE_POR_LINEA), value: cantidades[p.id] || '1', 'data-producto': p.id, 'aria-label': `Cantidad de ${p.nombre}` });
-      const agregar = el('button', {
-        type: 'button', class: 'tienda__agregar', disabled: !p.disponible,
-        onclick: () => {
-          const colores = Object.fromEntries(selects.map(s => [s.name, s.value]));
-          const tope = maximoParaSumar(p, colores, estado.maximos, carrito, estado.productos);
-          const n = Number(cantidad.value);
-          if (tope < 1) { refrescar(); return; }
-          if (!Number.isInteger(n) || n < 1) { cantidad.value = '1'; return; }
-          const sumar = Math.min(n, tope); // nunca más de lo que queda
-          const linea = { producto: p.id, nombre: p.nombre, precio: p.precio, cantidad: sumar, ...colores };
-          const igual = carrito.find(l => l.producto === linea.producto && CAMPOS.every(c => l[c] === linea[c]));
-          if (igual) igual.cantidad += sumar;
-          else carrito.push(linea);
-          dibujarCarrito();
-        }
-      }, p.disponible ? 'Sumar' : 'Agotado');
-      // Cuánto se puede sumar ahora de este producto, con estos colores y lo que ya hay en el carrito
-      function refrescar() {
-        const colores = Object.fromEntries(selects.map(s => [s.name, s.value]));
-        const tope = maximoParaSumar(p, colores, estado.maximos, carrito, estado.productos);
-        cantidad.max = String(Math.max(1, tope));
-        if (Number(cantidad.value) > tope && tope >= 1) cantidad.value = String(tope);
-        agregar.disabled = tope < 1;
-        agregar.textContent = tope >= 1 ? 'Sumar' : (p.disponible ? 'Ya sumaste todo lo que hay' : 'Agotado');
-      }
-      for (const s of selects) s.addEventListener('change', refrescar);
-      refrescadores.push(refrescar);
-      // Foto del producto: cambia con el color elegido (en los packs, la del primer producto)
       const grupoFoto = p.pide[0];
-      const selectFoto = selects.find(s => s.name === grupoFoto);
-      const foto = el('img', { class: 'tienda__foto', alt: '', width: '72', height: '96', loading: 'lazy', decoding: 'async' });
-      const ponerFoto = () => { const src = fotoDe(grupoFoto, selectFoto?.value); if (src) foto.src = src; else foto.hidden = true; };
-      ponerFoto();
-      selectFoto?.addEventListener('change', ponerFoto);
+      const foto = el('img', { class: 'tienda__foto', alt: '', width: '300', height: '400', loading: 'lazy', decoding: 'async' });
+      const enPedidoEl = el('p', { class: 'tienda__enpedido', hidden: true });
+      const agregar = el('button', { type: 'button', class: 'tienda__agregar', disabled: !p.disponible }, p.disponible ? 'Agregar' : 'Agotado');
+      let aviso = null;
+      agregar.addEventListener('click', () => {
+        const colores = eleccionesDe(p);
+        const tope = maximoParaSumar(p, colores, estado.maximos, carrito, estado.productos);
+        if (tope < 1) { refrescar(); return; }
+        const linea = { producto: p.id, nombre: p.nombre, precio: p.precio, cantidad: 1, ...colores };
+        const igual = carrito.find(l => l.producto === linea.producto && CAMPOS.every(c => l[c] === linea[c]));
+        if (igual) igual.cantidad += 1;
+        else carrito.push(linea);
+        dibujarCarrito();
+        agregar.textContent = 'Agregado ✓'; // confirmación breve; después vuelve el texto según lo que quede
+        clearTimeout(aviso);
+        aviso = setTimeout(refrescar, 1300);
+      });
+      function refrescar() {
+        for (const f of filas) f.pintar();
+        const colores = eleccionesDe(p);
+        const src = fotoDe(grupoFoto, colores[grupoFoto]);
+        if (src) { foto.hidden = false; if (foto.getAttribute('src') !== src) foto.src = src; foto.alt = ALT[grupoFoto]?.(colores[grupoFoto]) ?? ''; } else foto.hidden = true;
+        const tope = maximoParaSumar(p, colores, estado.maximos, carrito, estado.productos);
+        agregar.disabled = tope < 1;
+        if (!aviso || agregar.textContent !== 'Agregado ✓') agregar.textContent = tope >= 1 ? 'Agregar' : (p.disponible ? 'Ya sumaste todo lo que hay' : 'Agotado');
+        const n = enPedido(p.id);
+        enPedidoEl.hidden = n === 0;
+        enPedidoEl.textContent = n ? `En tu pedido: ${n}` : '';
+      }
+      refrescadores.push(refrescar);
       lista.append(el('li', { class: 'tienda__producto' },
-        el('div', { class: 'tienda__titulo' }, foto, el('div', {}, el('h3', {}, p.nombre), el('p', { class: 'tienda__precio' }, pesos(p.precio)))),
-        el('div', { class: 'tienda__opciones' }, selects, cantidad, agregar)));
+        foto,
+        el('div', { class: 'tienda__info' },
+          el('h3', {}, p.nombre),
+          el('p', { class: 'tienda__precio' }, pesos(p.precio)),
+          filas.map(f => f.nodo),
+          agregar,
+          enPedidoEl)));
     }
   }
   dibujarProductos();
-  for (const refrescar of refrescadores) refrescar();
+  dibujarCarrito(); // pinta las tarjetas y deja el pedido vacío
 
   // En vivo: el servidor avisa apenas cambia el stock (venta, Almacén, bot o un pedido que aparta unidades). Si se corta, el navegador reconecta solo.
   if ('EventSource' in window) {
@@ -270,7 +305,6 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     botonPagar.disabled = carrito.length === 0;
   });
 
-  dibujarCarrito();
   seccion.hidden = false;
   alAbrir();
 }
