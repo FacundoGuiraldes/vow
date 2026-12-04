@@ -28,3 +28,10 @@ describe("galería de productos", () => {
     }
   });
 });
+
+test("un producto de ropa sin fotos cargadas no rompe la galería", () => {
+  assert.deepEqual(diapositivas(["remera"], { remera: "washed" }), []);
+  const pack = diapositivas(["remera", "gorra"], { remera: "washed", gorra: "negra" });
+  assert.equal(pack[0].tipo, "conjunto"); // la portada junta lo que sí tiene foto
+  assert.match(pack[0].alt, /Remera VOW washed/);
+});

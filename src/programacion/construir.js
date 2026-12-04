@@ -88,6 +88,7 @@ export async function construirProgramacion({ pool, env = process.env, fetchFn =
       mp: crearClienteMercadoPago({ accessToken: env.MERCADOPAGO_ACCESS_TOKEN, fetchFn }),
       secretoWebhook: env.MERCADOPAGO_WEBHOOK_SECRETO,
       ventaAbierta: env.VENTA_ABIERTA === "1",
+      ventaRopa: env.VENTA_ROPA === "1", // la ropa y sus packs en la tienda web: se prende el día del anuncio
       codigos,
       consultaCodigo,
       arrepentimientos: crearArrepentimientos({

@@ -2,6 +2,7 @@
 const base = '/img/productos/';
 const f = (nombre) => `${base}${nombre}.webp`;
 
+// La ropa (remera, bermuda, musculosa) suma sus fotos acá, por color, cuando estén: { remera: { washed: [f('remera-washed-1')] } }
 export const FOTOS = {
   gorra: {
     negra: [f('gorra-negra-frente'), f('gorra-negra-atras')],
@@ -20,6 +21,9 @@ export const FOTOS = {
 };
 
 export const ALT = {
+  remera: (c) => `Remera VOW ${c}`,
+  bermuda: (c) => `Bermuda baggy VOW ${c}`,
+  musculosa: (c) => `Musculosa VOW ${c}`,
   gorra: (c) => `Gorra VOW ${c}`,
   shaker: (c) => `Shaker VOW ${c}`,
   medias: (c) => `Medias VOW ${c}`

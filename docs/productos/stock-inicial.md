@@ -126,6 +126,21 @@ Combos pensados para subir el ticket: remera washed + bermuda $69.900 y musculos
 
 Referencias de mercado (precio minorista de lista, relevado el 4/12/2026 en tiendas propias argentinas; Mercado Libre bloquea la lectura automática y no se pudo comparar): remeras oversize $18.750 a $29.000 (mediana $25.000), musculosas $21.900 a $37.275 (mediana cerca de $29.200), bermudas baggy $30.055 a $110.000 (ORNG baggy y washed entre $42.000 y $58.500). Casi ninguna tienda publica el material y se asumió venta minorista.
 
+### Packs de ropa (todos van a la tienda)
+
+| Pack | Incluye | Precio con remera beige | Con remera washed |
+|---|---|---|---|
+| Bond | Remera + bermuda | $64.900 | $69.900 |
+| Sworn | Remera + gorra | $47.900 | $52.900 |
+| Creed | Remera + bermuda + gorra | $84.900 | $89.900 |
+| Pact | Musculosa + bermuda + shaker | $72.900 | |
+| Rite | Musculosa + shaker + medias | $39.900 | |
+| Covenant | Remera + bermuda + gorra + medias + shaker | $99.900 | $104.900 |
+
+Sueltos: remera over $24.900 (washed $29.900), bermuda baggy $44.900, musculosa $24.900. Los nombres de los packs son una propuesta.
+
+**Cómo se abre la venta de la ropa:** la tienda web la ofrece solo con la variable `VENTA_ROPA=1` en el servidor (además de `VENTA_ABIERTA=1`). Sin ella, ni la ropa ni sus packs aparecen y el servidor rechaza esos pedidos. Falta cargar las fotos de la ropa en `web/src/fotos.js`; mientras tanto la tarjeta dice "Foto próximamente". La Caja del juego todavía no vende ropa: por ahora se registra por el bot.
+
 En el sistema cada talle es un producto distinto (por ejemplo `remera-washed-m`, `bermuda-gris-topo-xl`).
 
 ## Por confirmar
