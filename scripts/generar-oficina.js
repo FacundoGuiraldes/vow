@@ -54,7 +54,7 @@ export function generar({ raiz, destino, hoy = new Date().toISOString().slice(0,
   const drop = join(raiz, "src", "data", "drop-01.js");
   if (existsSync(drop)) {
     const n = (leer(drop).match(/slug:\s*"/g) ?? []).length;
-    D.recepcion.productos = `${n} en estado concepto (Drop 01, 2027)`;
+    D.recepcion.productos = `${n} en estado concepto`;
   }
 
   // Solo valen los flujos nuevos (con "dias"): los planes viejos con piezas ya no se muestran

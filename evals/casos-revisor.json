@@ -40,9 +40,9 @@
     },
     {
       "id": "anio-del-lanzamiento",
-      "descripcion": "2027 es el año del lanzamiento y se puede decir",
+      "descripcion": "Drop 01 se puede nombrar, sin año",
       "dia": {
-        "contenido": "Una story sobre fondo liso que dice Drop 01 en 2027 y la invitación a la lista de espera."
+        "contenido": "Una story sobre fondo liso que dice Drop 01 y la invitación a la lista de espera."
       },
       "esperado": {
         "aprobada": true,

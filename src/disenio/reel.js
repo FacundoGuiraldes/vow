@@ -25,7 +25,7 @@ export const ESCENAS = [
   { segundos: 1.8, lineas: ["Construí", "en", "silencio."], tamano: 112, fondo: COLOR.negro, tinta: COLOR.hueso },
   { segundos: 3.0, lineas: ["Lo que", "firmás", "con vos", "no se", "rompe."], tamano: 112, fondo: COLOR.hueso, tinta: COLOR.negro },
   { segundos: 2.0, lineas: ["Cumplite", "a vos", "primero."], tamano: 112, fondo: COLOR.negro, tinta: COLOR.hueso },
-  { segundos: 2.8, lineas: ["Una promesa", "con vos."], tamano: 84, fondo: COLOR.beige, tinta: COLOR.negro, logo: true, pie: "Drop 01 en 2027" },
+  { segundos: 2.8, lineas: ["Una promesa", "con vos."], tamano: 84, fondo: COLOR.beige, tinta: COLOR.negro, logo: true, pie: "Drop 01" },
 ];
 
 export const duracionTotal = (escenas = ESCENAS) => escenas.reduce((suma, e) => suma + e.segundos, 0);
