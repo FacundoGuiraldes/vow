@@ -60,17 +60,19 @@ test("una línea demasiado larga se frena en vez de entregarse cortada", { skip:
   await assert.rejects(() => generar(mkdtempSync(join(tmpdir(), "carrusel-largo-")), larga), /se sale del margen/);
 });
 
-test("las láminas pueden decir 2027 (año del lanzamiento) pero no otra cifra", () => {
+test("las láminas pueden decir Drop 01 pero ninguna otra cifra, y 2027 ya no se dice", () => {
   const lamina = (texto) => [{ lineas: [texto], fondo: "#000", tinta: "#fff", apoyo: "#888" }];
-  assert.deepEqual(revisarLaminas(lamina("Drop 01 en 2027.")), []);
+  assert.deepEqual(revisarLaminas(lamina("Drop 01.")), []);
+  assert.equal(revisarLaminas(lamina("Drop 01 en 2027."))[0].fragmento, "2027");
   const problemas = revisarLaminas(lamina("Somos 500."));
   assert.equal(problemas.length, 1);
   assert.equal(problemas[0].fragmento, "500");
 });
 
-test("la presentación dice el año del lanzamiento en la última lámina", () => {
+test("la presentación cierra con el Drop 01 y sin 2027", () => {
   const ultima = CARRUSELES.presentacion.laminas.at(-1);
-  assert.ok(ultima.lineas.join(" ").includes("2027"));
+  assert.ok(ultima.lineas.join(" ").includes("Drop 01"));
+  assert.ok(!ultima.lineas.join(" ").includes("2027"));
 });
 
 test("las portadas de los dos carruseles tienen fondos distintos, para que la grilla del perfil alterne claro y oscuro", () => {

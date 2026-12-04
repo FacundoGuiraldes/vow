@@ -27,7 +27,7 @@ Cada uno tiene **un trabajo** (mostrar, preguntar, sumar). Pensá siempre el tra
 4. **Carrusel de decisión o de detalle.** Una lámina por detalle real (un bordado, una costura, un corte, un color sobre tela) con una frase corta cada una. No explicativo: se ve y se entiende.
 5. **Reel corto de manos y materiales (5 a 8 segundos de plano).** Sin voz ni rostro si no hace falta: manos, tela, aguja, máquina, caja, muestra. Un solo gesto por plano.
 6. **Reel de entrenamiento real.** Una persona haciendo algo real, con luz natural.
-7. **Story de cuenta regresiva real.** Solo cuando hay un hecho cierto con fecha confirmada que Facundo pueda decir (la regla "2026/2027 sin mes ni día" manda hasta que él indique otra cosa).
+7. **Story de cuenta regresiva real.** Solo cuando hay un hecho cierto con fecha confirmada que Facundo pueda decir (la regla "solo el año, sin mes ni día" manda hasta que él indique otra cosa).
 
 Las stories son el canal barato y diario: conviene que la mayoría de las piezas de la semana sean stories o secuencias de stories, y que haya 1 o 2 piezas de feed (carrusel o reel).
 

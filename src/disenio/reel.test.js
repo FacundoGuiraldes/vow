@@ -17,7 +17,7 @@ test("una frase que rompe las reglas de marca se detecta y se dice en qué escen
   assert.equal(problemas[0].escena, 1);
 });
 
-test("una cifra que no es 01 ni 2027 se rechaza", () => {
+test("una cifra que no es 00, 01 ni 2026 se rechaza", () => {
   const mala = [{ segundos: 1, lineas: ["Drop 01"], pie: "en 2028", tamano: 100, fondo: "#000", tinta: "#fff" }];
   assert.ok(revisarEscenas(mala).some((p) => p.regla === "cifra que no está en los datos"));
 });
