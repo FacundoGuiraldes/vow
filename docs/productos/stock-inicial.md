@@ -105,10 +105,35 @@ Costos por unidad: gorra $15.325, medias $2.708, shaker $6.270. Precios pensados
 - Con 18 gorras y 20 shakers, como mucho se arman 18 packs que lleven gorra y 20 que lleven shaker, en total entre todos.
 - Las medias se eligen por color (negro, hueso, beige) y talle (Grande 37-40, Súper 41-44) en la tienda, la Caja y el bot.
 
+## Ropa que llegó en diciembre de 2026
+
+**Estado:** llegó el 4/12/2026. Se anuncia el lunes 7 o martes 8/12. **Todavía no está en la tienda**: el stock está cargado en el Almacén (`src/programacion/stock-inicial.js`, marca `stock_ropa_dic2026_v1`) pero no figura en `CATALOGO`, así que la web no la ofrece. Para abrir la venta hay que agregarla a `CATALOGO` con su precio, sumar las fotos y los talles en la tienda.
+
+Costo total: **$1.946.000** (cada costo es por unidad, ya con todo incluido).
+
+| Prenda | Color | Unidades | Reparto S / M / L / XL | Costo por unidad | Precio de venta recomendado |
+|---|---|---|---|---|---|
+| Remera over | washed | 20 | 3 / 7 / 7 / 3 | $14.500 | $29.900 |
+| Remera over | beige | 20 | 3 / 7 / 7 / 3 | $12.600 | $24.900 |
+| Bermuda baggy | negra | 20 | 3 / 7 / 7 / 3 | $22.500 | $44.900 |
+| Bermuda baggy | beige | 10 | 2 / 3 / 3 / 2 | $22.500 | $44.900 |
+| Bermuda baggy | gris topo | 10 | 2 / 3 / 3 / 2 | $22.500 | $44.900 |
+| Musculosa | gris topo | 20 | 3 / 7 / 7 / 3 | $12.600 | $24.900 |
+| Musculosa | negra | 20 | 3 / 7 / 7 / 3 | $12.600 | $24.900 |
+
+Total: 120 unidades. Vendiéndolo todo a esos precios entran $3.888.000: $1.942.000 de ganancia bruta, antes de comisiones de Mercado Pago. Los precios son una recomendación, no están decididos ni publicados.
+
+Combos pensados para subir el ticket: remera washed + bermuda $69.900 y musculosa + bermuda $64.900.
+
+Referencias de mercado (precio minorista de lista, relevado el 4/12/2026 en tiendas propias argentinas; Mercado Libre bloquea la lectura automática y no se pudo comparar): remeras oversize $18.750 a $29.000 (mediana $25.000), musculosas $21.900 a $37.275 (mediana cerca de $29.200), bermudas baggy $30.055 a $110.000 (ORNG baggy y washed entre $42.000 y $58.500). Casi ninguna tienda publica el material y se asumió venta minorista.
+
+En el sistema cada talle es un producto distinto (por ejemplo `remera-washed-m`, `bermuda-gris-topo-xl`).
+
 ## Por confirmar
 
 - Cuándo se abre la venta del Drop 00 y cuánto detalle se muestra. Hoy lo público es solo "Drop 00 en 2026" (y "Drop 01 en 2027"), sin meses ni días.
 - Shakers: material del vaso, método del logo, medidas, peso, entrega y estado del pago. La capacidad ya está (700 ml).
 - Entrega de las medias.
 - Composición y etiquetado de medias y gorras (composición de fibras, origen y cuidado). Las medias no llevan etiqueta tejida: ver si alcanza con un *hangtag* impreso y consultarlo con un contador.
-- Precios finales de venta.
+- Precios finales de venta del Drop 00 y de la ropa de diciembre (los de la ropa están recomendados arriba, sin decidir).
+- Composición, medidas por talle y etiquetado de la ropa.

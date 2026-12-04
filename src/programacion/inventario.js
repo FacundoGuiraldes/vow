@@ -17,6 +17,20 @@ export const PRODUCTOS = {
   "medias-beige-grande": { nombre: "Medias beige Grande", corto: "Medias beige Grande", grupo: "medias" },
   "medias-beige-super": { nombre: "Medias beige Súper", corto: "Medias beige Súper", grupo: "medias" },
 };
+// Ropa (llegó en diciembre): prenda + color + talle. Está en el Almacén pero NO en CATALOGO: no se vende en la tienda hasta que Facundo la anuncie.
+export const TALLES_ROPA = ["S", "M", "L", "XL"];
+export const PRENDAS = {
+  remera: { nombre: "Remera", colores: { washed: "washed", beige: "beige" } },
+  bermuda: { nombre: "Bermuda baggy", colores: { negra: "negra", beige: "beige", "gris-topo": "gris topo" } },
+  musculosa: { nombre: "Musculosa", colores: { "gris-topo": "gris topo", negra: "negra" } },
+};
+for (const [grupo, p] of Object.entries(PRENDAS)) {
+  for (const [color, etiqueta] of Object.entries(p.colores)) {
+    for (const talle of TALLES_ROPA) {
+      PRODUCTOS[`${grupo}-${color}-${talle.toLowerCase()}`] = { nombre: `${p.nombre} ${etiqueta} ${talle}`, corto: `${p.nombre} ${etiqueta} ${talle}`, grupo };
+    }
+  }
+}
 export const SKUS = Object.keys(PRODUCTOS);
 
 // Lo que se vende: cada uno descuenta de uno o más SKUs. gorra/shaker piden color porque hay dos.
@@ -198,7 +212,7 @@ export function markdownDeInventario(inv) {
 }
 
 // Carga única del stock real: deja cada SKU en la cantidad indicada con un solo movimiento. Se usa una sola vez (la marca queda en el estado).
-export function cargarStockInicial(repo, objetivo, { marca, ahora = Date.now() } = {}) {
+export function cargarStockInicial(repo, objetivo, { marca, titulo = "Stock inicial del Drop 00", ahora = Date.now() } = {}) {
   return enCola(async () => {
     if (await repo.leerEstado(marca)) return null;
     const inv = await leerInventario(repo);
@@ -206,7 +220,7 @@ export function cargarStockInicial(repo, objetivo, { marca, ahora = Date.now() }
       if (!PRODUCTOS[sku]) throw new ErrorInventario(`Producto desconocido: ${sku}.`);
       inv.stock[sku] = entero(n, `El stock de ${sku}`, { min: 0 });
     }
-    const resumen = `Stock inicial del Drop 00 cargado: ${Object.entries(objetivo).map(([s, n]) => `${PRODUCTOS[s].nombre.toLowerCase()} ${n}`).join(", ")}`;
+    const resumen = `${titulo} cargado: ${Object.entries(objetivo).map(([s, n]) => `${PRODUCTOS[s].nombre.toLowerCase()} ${n}`).join(", ")}`;
     inv.movimientos.push({ en: new Date(ahora).toISOString(), origen: "juego", texto: resumen.slice(0, 220) });
     inv.movimientos = inv.movimientos.slice(-MAX_MOVIMIENTOS);
     await repo.guardarEstado("inventario", inv);
