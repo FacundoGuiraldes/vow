@@ -54,7 +54,7 @@ test("la ropa no está en la tienda hasta que se anuncie: no aparece en el catá
   const repo = crearRepositorioMemoria();
   await cargarStockInicial(repo, STOCK_ROPA, { marca: MARCA_STOCK_ROPA });
   const vista = vistaInventario(await leerInventario(repo));
-  assert.deepEqual(Object.keys(vista.catalogo), Object.keys(CATALOGO));
+  assert.deepEqual(Object.keys(vista.catalogo), Object.keys(CATALOGO).filter((k) => !CATALOGO[k].ropa)); // el juego no la ofrece en la Caja hasta que la web la venda
   for (const c of Object.values(vista.catalogo)) assert.ok(c.pide.every((g) => !["remera", "bermuda", "musculosa"].includes(g)));
   assert.ok(Object.values(PRODUCTOS).some((p) => p.grupo === "remera"));
 });

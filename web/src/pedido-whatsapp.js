@@ -9,6 +9,7 @@ const pesos = (n) => `$${n.toLocaleString('es-AR')}`;
 // "(negra)", "(hueso, talle grande)"...
 export function descripcionOpciones(l) {
   const partes = [l.gorra && `gorra ${l.gorra}`, l.shaker && `shaker ${l.shaker}`, l.medias && `medias ${l.medias}`].filter(Boolean);
+  for (const g of ['remera', 'bermuda', 'musculosa']) if (l[g]) partes.push(`${g} ${String(l[g]).replace('-', ' ')} ${String(l[`talle_${g}`] ?? '').toUpperCase()}`.trim());
   if (l.talle) partes.push(`talle ${l.talle === 'super' ? 'súper' : l.talle}`);
   return partes.length ? ` (${partes.join(', ')})` : '';
 }

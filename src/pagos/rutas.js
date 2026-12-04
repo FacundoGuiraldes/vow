@@ -13,7 +13,7 @@ import { ErrorArrepentimiento } from "./arrepentimiento.js";
 import { disponibilidadDe } from "./disponibilidad.js";
 import { ErrorPedido, confirmarPago, crearPedido, stockDisponible } from "./pedidos.js";
 
-export function crearRutasVentas({ repo, mp, secretoWebhook, ventaAbierta = false, cotizarEnvio = null, avisarPedido = null, avisarComprador = null, codigos = null, consultaCodigo = null, arrepentimientos = null, urlPublica, urlLanding, intervaloEventosMs = 10_000 }) {
+export function crearRutasVentas({ repo, mp, secretoWebhook, ventaAbierta = false, ventaRopa = false, cotizarEnvio = null, avisarPedido = null, avisarComprador = null, codigos = null, consultaCodigo = null, arrepentimientos = null, urlPublica, urlLanding, intervaloEventosMs = 10_000 }) {
   const router = Router();
   const limitePedidos = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: true, legacyHeaders: false, message: { error: "Demasiados pedidos. Probá en un minuto." } });
 
@@ -24,7 +24,7 @@ export function crearRutasVentas({ repo, mp, secretoWebhook, ventaAbierta = fals
   // Lo que ve la web: qué hay y de qué color, sin cantidades. Descuenta lo que otros pedidos sin pagar tienen apartado.
   async function armarEstado() {
     if (!ventaAbierta) return { abierta: false };
-    const { colores, maximos, productos } = disponibilidadDe(await stockDisponible(repo));
+    const { colores, maximos, productos } = disponibilidadDe(await stockDisponible(repo), { ropa: ventaRopa });
     return { abierta: true, envio: Boolean(cotizarEnvio), codigos: Boolean(codigos), consultaCodigo: Boolean(codigos && consultaCodigo), colores, maximos, productos };
   }
 
@@ -104,7 +104,7 @@ export function crearRutasVentas({ repo, mp, secretoWebhook, ventaAbierta = fals
   router.post("/pedidos", limitePedidos, async (req, res, siguiente) => {
     try {
       if (!ventaAbierta || !mp) return res.status(503).json({ error: "La venta todavía no está abierta." });
-      return res.status(201).json(await crearPedido({ repo, mp, cuerpo: req.body, cotizarEnvio, codigos, urlPublica, urlLanding }));
+      return res.status(201).json(await crearPedido({ repo, mp, cuerpo: req.body, ventaRopa, cotizarEnvio, codigos, urlPublica, urlLanding }));
     } catch (error) {
       if (error instanceof ErrorPedido) return res.status(error.estado).json({ error: error.message });
       return siguiente(error);

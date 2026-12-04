@@ -2,14 +2,24 @@
 // El navegador solo manda qué quiere y a dónde: el precio lo calcula el servidor, y el pago se hace en Mercado Pago.
 import { negocio } from './negocio.js';
 import { diapositivas } from './fotos.js';
-import { ajustarCarrito, maximoParaSumar } from './stock-carrito.js';
+import { GRUPOS_ROPA, ajustarCarrito, maximoParaSumar } from './stock-carrito.js';
 import { MENSAJE_CONSULTA, descripcionOpciones, mensajePedido, precioConDescuento, totalProductos } from './pedido-whatsapp.js';
 
 const enlaceWhatsApp = mensaje => `https://wa.me/${negocio.whatsapp.numero}?text=${encodeURIComponent(mensaje)}`;
 const pesos = n => `$${n.toLocaleString('es-AR')}`;
-const COLORES = { gorra: ['negra', 'beige'], shaker: ['negro', 'claro'], medias: ['negro', 'hueso', 'beige'] };
+const COLORES = { gorra: ['negra', 'beige'], shaker: ['negro', 'claro'], medias: ['negro', 'hueso', 'beige'], remera: ['washed', 'beige'], bermuda: ['negra', 'crema'], musculosa: ['gris-topo', 'negra'] };
 const TALLES = { grande: 'Grande (37 al 40)', super: 'Súper (41 al 44)' };
-const CAMPOS = ['gorra', 'shaker', 'medias', 'talle'];
+const TALLES_ROPA = ['s', 'm', 'l', 'xl'];
+const ETIQUETAS = { gorra: 'la gorra', shaker: 'el shaker', medias: 'las medias', remera: 'la remera', bermuda: 'la bermuda', musculosa: 'la musculosa' };
+// Qué talles tiene cada grupo (las medias y la ropa) y en qué campo de la línea va el talle elegido
+const tallesDe = (grupo) => (grupo === 'medias' ? Object.keys(TALLES) : GRUPOS_ROPA.includes(grupo) ? TALLES_ROPA : null);
+const campoTalle = (grupo) => (grupo === 'medias' ? 'talle' : `talle_${grupo}`);
+const textoTalle = (grupo, t) => (grupo === 'medias' ? TALLES[t] : t.toUpperCase());
+const textoColor = (c) => c.replace('-', ' ');
+const NO_ES_OPCION = ['producto', 'nombre', 'precio', 'cantidad'];
+const mismaOpcion = (a, b) => Object.keys({ ...a, ...b }).filter(k => !NO_ES_OPCION.includes(k)).every(k => a[k] === b[k]);
+// El precio de la tarjeta: el de lista más el recargo del color elegido (la remera washed cuesta $5.000 más)
+const precioDe = (p, elegido) => p.precio + Object.entries(p.recargo ?? {}).reduce((a, [grupo, porColor]) => a + (porColor[elegido[grupo]] ?? 0), 0);
 const REQUEST_TIMEOUT_MS = 15000;
 
 function el(tag, props = {}, ...hijos) {
@@ -85,17 +95,17 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   panel.addEventListener('close', () => dibujarCarrito());
 
   const eleccion = {}; // `${producto}:${grupo}` -> lo que la persona eligió (se conserva aunque cambie el stock)
-  const hayColor = (grupo, color) => (grupo === 'medias' ? Object.values(estado.colores.medias[color] ?? {}).some(Boolean) : Boolean(estado.colores[grupo][color]));
+  const hayColor = (grupo, color) => (tallesDe(grupo) ? Object.values(estado.colores[grupo]?.[color] ?? {}).some(Boolean) : Boolean(estado.colores[grupo]?.[color]));
   const colorDe = (p, grupo) => {
     const previo = eleccion[`${p.id}:${grupo}`];
     return previo && hayColor(grupo, previo) ? previo : (COLORES[grupo].find(c => hayColor(grupo, c)) ?? COLORES[grupo][0]);
   };
-  const talleDe = (p) => {
-    const previo = eleccion[`${p.id}:talle`];
-    const hay = t => Boolean(estado.colores.medias[colorDe(p, 'medias')]?.[t]);
-    return previo && hay(previo) ? previo : (Object.keys(TALLES).find(hay) ?? 'grande');
+  const talleDe = (p, grupo) => {
+    const previo = eleccion[`${p.id}:${campoTalle(grupo)}`];
+    const hay = t => Boolean(estado.colores[grupo]?.[colorDe(p, grupo)]?.[t]);
+    return previo && hay(previo) ? previo : (tallesDe(grupo).find(hay) ?? tallesDe(grupo)[0]);
   };
-  const eleccionesDe = (p) => Object.fromEntries(p.pide.flatMap(grupo => (grupo === 'medias' ? [[grupo, colorDe(p, grupo)], ['talle', talleDe(p)]] : [[grupo, colorDe(p, grupo)]])));
+  const eleccionesDe = (p) => Object.fromEntries(p.pide.flatMap(grupo => (tallesDe(grupo) ? [[grupo, colorDe(p, grupo)], [campoTalle(grupo), talleDe(p, grupo)]] : [[grupo, colorDe(p, grupo)]])));
   const enPedido = (id) => carrito.filter(l => l.producto === id).reduce((a, l) => a + l.cantidad, 0);
 
   let refrescadores = []; // uno por tarjeta: pinta la elección, la foto y el botón según stock y pedido
@@ -136,7 +146,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   }
 
   // Una fila de botones para elegir color o talle: se pinta en el lugar (sin rearmar) para no perder el foco
-  function fila(etiqueta, opciones, actual, elegir) {
+  function fila(etiqueta, opciones, actual, elegir, rotulo = null) {
     const botones = opciones.map(o => el('button', { type: 'button', class: 'chip', 'data-valor': o.valor, onclick: () => elegir(o.valor) }, o.texto));
     const pintar = () => {
       const valor = actual();
@@ -148,7 +158,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
         b.textContent = hay ? o.texto : `${o.texto} · agotado`;
       });
     };
-    return { nodo: el('div', { class: 'tienda__fila', role: 'group', 'aria-label': etiqueta }, botones), pintar };
+    return { nodo: el('div', { class: 'tienda__fila', role: 'group', 'aria-label': etiqueta }, rotulo ? el('span', { class: 'tienda__rotulo', 'aria-hidden': 'true' }, rotulo) : null, botones), pintar };
   }
 
   // Galería de una tarjeta: pista con deslizamiento (scroll-snap) y miniaturas. Se rearma solo si cambian las fotos (al cambiar de color).
@@ -174,6 +184,11 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
         const f = JSON.stringify(nuevas);
         if (f === firma) return;
         firma = f; lista = nuevas;
+        if (!nuevas.length) { // la ropa todavía puede no tener fotos cargadas
+          pista.replaceChildren(el('div', { class: 'galeria__slide galeria__vacia' }, 'Foto próximamente'));
+          minis.replaceChildren();
+          return;
+        }
         pista.replaceChildren(...nuevas.map((d, i) => d.tipo === 'conjunto'
           ? el('div', { class: 'galeria__slide', role: 'img', 'aria-label': d.alt }, conjuntoEl(d, 'galeria__portada'))
           : el('div', { class: 'galeria__slide' }, el('img', { src: d.src, alt: d.alt, width: '300', height: '400', loading: i === 0 ? 'eager' : 'lazy', decoding: 'async' }))));
@@ -189,23 +204,26 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     lista.replaceChildren();
     refrescadores = [];
     for (const p of estado.productos) {
+      // En un pack con varias prendas hay que ver de cuál es cada color y cada talle
+      const rotulo = (grupo, que) => (p.pide.length > 1 ? `${ETIQUETAS[grupo].replace(/^(la|el|las)\s+/, '')} · ${que}` : null);
       const filas = p.pide.flatMap(grupo => {
-        const etiqueta = { gorra: 'Color de la gorra', shaker: 'Color del shaker', medias: 'Color de las medias' }[grupo];
-        const colores = fila(etiqueta, COLORES[grupo].map(c => ({ valor: c, texto: c, hay: () => hayColor(grupo, c) })), () => colorDe(p, grupo), (c) => { eleccion[`${p.id}:${grupo}`] = c; refrescar(); });
-        if (grupo !== 'medias') return [colores];
-        const talles = fila('Talle de las medias', Object.keys(TALLES).map(t => ({ valor: t, texto: TALLES[t], hay: () => Boolean(estado.colores.medias[colorDe(p, 'medias')]?.[t]) })), () => talleDe(p), (t) => { eleccion[`${p.id}:talle`] = t; refrescar(); });
-        return [colores, talles];
+        const colores = fila(`Color de ${ETIQUETAS[grupo]}`, COLORES[grupo].map(c => ({ valor: c, texto: textoColor(c), hay: () => hayColor(grupo, c) })), () => colorDe(p, grupo), (c) => { eleccion[`${p.id}:${grupo}`] = c; refrescar(); }, rotulo(grupo, 'color'));
+        const talles = tallesDe(grupo);
+        if (!talles) return [colores];
+        const filaTalles = fila(`Talle de ${ETIQUETAS[grupo]}`, talles.map(t => ({ valor: t, texto: textoTalle(grupo, t), hay: () => Boolean(estado.colores[grupo]?.[colorDe(p, grupo)]?.[t]) })), () => talleDe(p, grupo), (t) => { eleccion[`${p.id}:${campoTalle(grupo)}`] = t; refrescar(); }, rotulo(grupo, 'talle'));
+        return [colores, filaTalles];
       });
       const galeria = crearGaleria(p);
       const enPedidoEl = el('p', { class: 'tienda__enpedido', hidden: true });
+      const precioEl = el('p', { class: 'tienda__precio' }, pesos(p.precio));
       const agregar = el('button', { type: 'button', class: 'tienda__agregar', disabled: !p.disponible }, p.disponible ? 'Agregar' : 'Agotado');
       let aviso = null;
       agregar.addEventListener('click', () => {
         const colores = eleccionesDe(p);
         const tope = maximoParaSumar(p, colores, estado.maximos, carrito, estado.productos);
         if (tope < 1) { refrescar(); return; }
-        const linea = { producto: p.id, nombre: p.nombre, precio: p.precio, cantidad: 1, ...colores };
-        const igual = carrito.find(l => l.producto === linea.producto && CAMPOS.every(c => l[c] === linea[c]));
+        const linea = { producto: p.id, nombre: p.nombre, precio: precioDe(p, colores), cantidad: 1, ...colores };
+        const igual = carrito.find(l => l.producto === linea.producto && mismaOpcion(l, linea));
         if (igual) igual.cantidad += 1;
         else carrito.push(linea);
         dibujarCarrito();
@@ -217,6 +235,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
         for (const f of filas) f.pintar();
         const colores = eleccionesDe(p);
         galeria.pintar(colores);
+        precioEl.textContent = pesos(precioDe(p, colores));
         const tope = maximoParaSumar(p, colores, estado.maximos, carrito, estado.productos);
         agregar.disabled = tope < 1;
         if (!aviso || agregar.textContent !== 'Agregado ✓') agregar.textContent = tope >= 1 ? 'Agregar' : (p.disponible ? 'Ya sumaste todo lo que hay' : 'Agotado');
@@ -229,7 +248,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
         galeria.nodo,
         el('div', { class: 'tienda__info' },
           el('h3', {}, p.nombre),
-          el('p', { class: 'tienda__precio' }, pesos(p.precio)),
+          precioEl,
           filas.map(f => f.nodo),
           agregar,
           enPedidoEl)));
@@ -314,7 +333,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     const datos = new FormData(form);
     const envio = datos.get('entrega') === 'envio';
     const cuerpo = {
-      items: carrito.map(({ producto, cantidad, gorra, shaker, medias, talle }) => ({ producto, cantidad, ...(gorra ? { gorra } : {}), ...(shaker ? { shaker } : {}), ...(medias ? { medias } : {}), ...(talle ? { talle } : {}) })),
+      items: carrito.map(({ nombre, precio, ...resto }) => resto), // el precio lo calcula el servidor
       ...(String(datos.get('codigo') ?? '').trim() ? { codigo: String(datos.get('codigo')).trim() } : {}),
       comprador: { nombre: datos.get('nombre'), email: datos.get('email'), telefono: datos.get('telefono') },
       entrega: envio ? { tipo: 'envio', cp: datos.get('cp'), calle: datos.get('calle'), numero: datos.get('numero'), piso: datos.get('piso'), localidad: datos.get('localidad'), provincia: datos.get('provincia') } : { tipo: 'retiro' }

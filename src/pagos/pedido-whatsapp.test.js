@@ -49,3 +49,10 @@ describe("pedido por WhatsApp", () => {
     assert.equal(href, `https://wa.me/${negocio.whatsapp.numero}?text=${encodeURIComponent(MENSAJE_CONSULTA)}`);
   });
 });
+
+test("el mensaje describe la ropa con color y talle de cada prenda", () => {
+  const linea = { nombre: "Pack Creed", precio: 89900, cantidad: 1, remera: "washed", talle_remera: "m", bermuda: "gris-topo", talle_bermuda: "xl", gorra: "negra" };
+  assert.match(descripcionOpciones(linea), /remera washed M/);
+  assert.match(descripcionOpciones(linea), /bermuda gris topo XL/);
+  assert.match(mensajePedido({ lineas: [linea] }), /Pack Creed \(.*remera washed M.*\)/);
+});
