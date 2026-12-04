@@ -21,7 +21,7 @@ export const PRODUCTOS = {
 export const TALLES_ROPA = ["S", "M", "L", "XL"];
 export const PRENDAS = {
   remera: { nombre: "Remera", colores: { washed: "washed", beige: "beige" } },
-  bermuda: { nombre: "Bermuda baggy", colores: { negra: "negra", beige: "beige", "gris-topo": "gris topo" } },
+  bermuda: { nombre: "Bermuda baggy", colores: { negra: "negra", crema: "crema" } },
   musculosa: { nombre: "Musculosa", colores: { "gris-topo": "gris topo", negra: "negra" } },
 };
 for (const [grupo, p] of Object.entries(PRENDAS)) {

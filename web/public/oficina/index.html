@@ -1454,7 +1454,7 @@ PANEL.recepcion=function(){
 };
 /* ================= Almacén y Caja: stock y ventas, conectados al sistema (el asistente ve y mueve lo mismo) ================= */
 var STOCK_N={'gorra-negra':'Gorra negra','gorra-beige':'Gorra beige','shaker-negro':'Shaker negro','shaker-claro':'Shaker claro','medias-negro-grande':'Medias negras Grande (37-40)','medias-negro-super':'Medias negras Súper (41-44)','medias-hueso-grande':'Medias hueso Grande (37-40)','medias-hueso-super':'Medias hueso Súper (41-44)','medias-beige-grande':'Medias beige Grande (37-40)','medias-beige-super':'Medias beige Súper (41-44)'};
-(function(){var P={remera:['Remera',{washed:'washed',beige:'beige'}],bermuda:['Bermuda baggy',{negra:'negra',beige:'beige','gris-topo':'gris topo'}],musculosa:['Musculosa',{'gris-topo':'gris topo',negra:'negra'}]};Object.keys(P).forEach(function(g){Object.keys(P[g][1]).forEach(function(c){['S','M','L','XL'].forEach(function(t){STOCK_N[g+'-'+c+'-'+t.toLowerCase()]=P[g][0]+' '+P[g][1][c]+' '+t})})})})();
+(function(){var P={remera:['Remera',{washed:'washed',beige:'beige'}],bermuda:['Bermuda baggy',{negra:'negra',crema:'crema'}],musculosa:['Musculosa',{'gris-topo':'gris topo',negra:'negra'}]};Object.keys(P).forEach(function(g){Object.keys(P[g][1]).forEach(function(c){['S','M','L','XL'].forEach(function(t){STOCK_N[g+'-'+c+'-'+t.toLowerCase()]=P[g][0]+' '+P[g][1][c]+' '+t})})})})();
 var STOCKF={},STOCKT={},CAJAV={lineas:[{producto:'gorra',cantidad:1,gorra:'negra',shaker:'negro',medias:'negro',talle:'grande'}],nota:''},ESTAB={},ESTTXT={},ESTNUEVA='';
 function pesos(n){return '$'+Number(n||0).toLocaleString('es-AR')}
 function enviarInv(cambio,okMsg){

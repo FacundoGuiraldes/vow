@@ -116,12 +116,11 @@ Costo total: **$1.946.000** (cada costo es por unidad, ya con todo incluido).
 | Remera over | washed | 20 | 3 / 7 / 7 / 3 | $14.500 | $29.900 |
 | Remera over | beige | 20 | 3 / 7 / 7 / 3 | $12.600 | $24.900 |
 | Bermuda baggy | negra | 20 | 3 / 7 / 7 / 3 | $22.500 | $44.900 |
-| Bermuda baggy | beige | 10 | 2 / 3 / 3 / 2 | $22.500 | $44.900 |
-| Bermuda baggy | gris topo | 10 | 2 / 3 / 3 / 2 | $22.500 | $44.900 |
+| Bermuda baggy | crema | 20 | 3 / 7 / 7 / 3 | $22.500 | $44.900 |
 | Musculosa | gris topo | 20 | 3 / 7 / 7 / 3 | $12.600 | $24.900 |
 | Musculosa | negra | 20 | 3 / 7 / 7 / 3 | $12.600 | $24.900 |
 
-Total: 120 unidades. Vendiéndolo todo a esos precios entran $3.888.000: $1.942.000 de ganancia bruta, antes de comisiones de Mercado Pago. Los precios son una recomendación, no están decididos ni publicados.
+Total: 120 unidades (las bermudas son solo negras y crema; no hay gris topo). La cantidad de bermuda crema (20) es lo que cierra con el costo total de 40 bermudas. Vendiéndolo todo a esos precios entran $3.888.000: $1.942.000 de ganancia bruta, antes de comisiones de Mercado Pago. Los precios son una recomendación, no están decididos ni publicados.
 
 Combos pensados para subir el ticket: remera washed + bermuda $69.900 y musculosa + bermuda $64.900.
 

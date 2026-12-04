@@ -37,14 +37,15 @@ test("la ropa se carga con las unidades que llegaron y sin pisar el stock del Dr
   assert.equal(suma("remera-washed-"), 20);
   assert.equal(suma("remera-beige-"), 20);
   assert.equal(suma("bermuda-negra-"), 20);
-  assert.equal(suma("bermuda-beige-"), 10);
-  assert.equal(suma("bermuda-gris-topo-"), 10);
+  assert.equal(suma("bermuda-crema-"), 20);
+  assert.equal(suma("bermuda-beige-"), 0);
+  assert.equal(suma("bermuda-gris-topo-"), 0);
   assert.equal(suma("musculosa-gris-topo-"), 20);
   assert.equal(suma("musculosa-negra-"), 20);
   assert.deepEqual([stock["remera-washed-s"], stock["remera-washed-m"], stock["remera-washed-l"], stock["remera-washed-xl"]], [3, 7, 7, 3]);
-  assert.deepEqual([stock["bermuda-beige-s"], stock["bermuda-beige-m"], stock["bermuda-beige-l"], stock["bermuda-beige-xl"]], [2, 3, 3, 2]);
+  assert.deepEqual([stock["bermuda-crema-s"], stock["bermuda-crema-m"], stock["bermuda-crema-l"], stock["bermuda-crema-xl"]], [3, 7, 7, 3]);
   assert.equal(stock["gorra-negra"], 9);
-  assert.equal(Object.keys(STOCK_ROPA).length, 28);
+  assert.equal(Object.keys(STOCK_ROPA).length, 24);
   // Se carga una sola vez
   assert.equal(await cargarStockInicial(repo, STOCK_ROPA, { marca: MARCA_STOCK_ROPA }), null);
 });
