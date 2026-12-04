@@ -2,7 +2,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { crearDia, crearEscenario } from "./ayuda-pruebas.js";
 import { aplicarAccion, armarEstadoOficina, ErrorAccion } from "./oficina.js";
-import { aplicarInventario } from "./inventario.js";
+import { SKUS, aplicarInventario } from "./inventario.js";
 import { confirmarPago, crearPedido } from "../pagos/pedidos.js";
 import { crearRendimientoJuego } from "./rendimiento-juego.js";
 
@@ -205,7 +205,7 @@ describe("Almacén y Caja: stock y ventas conectados entre el juego y el bot", (
   test("el stock arranca en 0; una llegada lo suma y una venta lo resta sola, con el precio del sistema", async () => {
     const e = crearEscenario({ investigacion });
     const vacio = await armarEstadoOficina({ repo: e.repo, investigacion });
-    assert.deepEqual(Object.values(vacio.inventario.stock), Array(10).fill(0));
+    assert.deepEqual(Object.values(vacio.inventario.stock), Array(SKUS.length).fill(0));
     await llegada(e, "gorra-negra", 10);
     await llegada(e, "medias-negro-grande", 132);
     const r = await aplicarAccion(e, { accion: "inventario", cambio: { tipo: "venta", items: [{ producto: "pledge", cantidad: 2, medias: "negro", talle: "grande", gorra: "negra" }, { producto: "medias2", cantidad: 1, medias: "negro", talle: "grande" }], nota: "Ana" } });

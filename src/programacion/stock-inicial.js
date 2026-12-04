@@ -13,3 +13,17 @@ export const STOCK_INICIAL = {
   "medias-beige-grande": 17, // 18 menos un par que se queda Facundo
   "medias-beige-super": 18,
 };
+
+// Ropa que llegó en diciembre de 2026 (se anuncia el 7 u 8/12). Se carga una sola vez, aparte del Drop 00, y todavía no está en la tienda (no figura en CATALOGO).
+// Cada línea de 20 u. se reparte 3 S / 7 M / 7 L / 3 XL. Las bermudas al final son solo negras y crema (20 de cada una, 40 en total como en la factura).
+export const MARCA_STOCK_ROPA = "stock_ropa_dic2026_v1";
+const reparto = (s, m, l, xl) => ({ s, m, l, xl });
+const LINEAS_ROPA = {
+  "remera-washed": reparto(3, 7, 7, 3),
+  "remera-beige": reparto(3, 7, 7, 3),
+  "bermuda-negra": reparto(3, 7, 7, 3),
+  "bermuda-crema": reparto(3, 7, 7, 3),
+  "musculosa-gris-topo": reparto(3, 7, 7, 3),
+  "musculosa-negra": reparto(3, 7, 7, 3),
+};
+export const STOCK_ROPA = Object.fromEntries(Object.entries(LINEAS_ROPA).flatMap(([linea, talles]) => Object.entries(talles).map(([t, n]) => [`${linea}-${t}`, n])));
