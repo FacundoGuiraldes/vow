@@ -2,7 +2,7 @@
 
 **Estado:** pedidos hechos, nada llegó todavía. Llegada estimada de los tres productos: entre el 2 y el 4/11/2026 (las gorras, el 04/11).
 
-El **Drop 00** es una tanda chica de accesorios hechos en Argentina para vender y presentar la marca antes del Drop 01. No es parte del Drop 01 (7 productos de ropa y accesorios, en estado concepto, lanzamiento en 2027) y no está en `src/data/drop-01.js`.
+El **Drop 00** es una tanda chica de accesorios hechos en Argentina para vender y presentar la marca antes del Drop 01. El **Drop 01** es la ropa que llegó en diciembre de 2026 (ver más abajo). Los 7 productos en estado concepto de `src/data/drop-01.js` son un catálogo viejo que ya no refleja el Drop 01 real.
 
 ## Reglas mientras no lleguen
 
@@ -105,9 +105,9 @@ Costos por unidad: gorra $15.325, medias $2.708, shaker $6.270. Precios pensados
 - Con 18 gorras y 20 shakers, como mucho se arman 18 packs que lleven gorra y 20 que lleven shaker, en total entre todos.
 - Las medias se eligen por color (negro, hueso, beige) y talle (Grande 37-40, Súper 41-44) en la tienda, la Caja y el bot.
 
-## Ropa que llegó en diciembre de 2026
+## Drop 01: la ropa que llegó en diciembre de 2026
 
-**Estado:** llegó el 4/12/2026. Se anuncia el lunes 7 o martes 8/12. **Todavía no está en la tienda**: el stock está cargado en el Almacén (`src/programacion/stock-inicial.js`, marca `stock_ropa_dic2026_v1`) pero no figura en `CATALOGO`, así que la web no la ofrece. Para abrir la venta hay que agregarla a `CATALOGO` con su precio, sumar las fotos y los talles en la tienda.
+**Estado:** llegó el 4/12/2026. Se anuncia el lunes 7 o martes 8/12. **Todavía no está en la tienda**: el stock está cargado en el Almacén (`src/programacion/stock-inicial.js`, marca `stock_ropa_dic2026_v1`). Ya está en `CATALOGO` con sus precios, pero la tienda web la ofrece solo con `VENTA_ROPA=1`; las fotos ya están cargadas.
 
 Costo total: **$1.946.000** (cada costo es por unidad, ya con todo incluido).
 
@@ -126,11 +126,26 @@ Combos pensados para subir el ticket: remera washed + bermuda $69.900 y musculos
 
 Referencias de mercado (precio minorista de lista, relevado el 4/12/2026 en tiendas propias argentinas; Mercado Libre bloquea la lectura automática y no se pudo comparar): remeras oversize $18.750 a $29.000 (mediana $25.000), musculosas $21.900 a $37.275 (mediana cerca de $29.200), bermudas baggy $30.055 a $110.000 (ORNG baggy y washed entre $42.000 y $58.500). Casi ninguna tienda publica el material y se asumió venta minorista.
 
+### Packs de ropa (todos van a la tienda)
+
+| Pack | Incluye | Precio con remera beige | Con remera washed |
+|---|---|---|---|
+| Bond | Remera + bermuda | $64.900 | $69.900 |
+| Sworn | Remera + gorra | $47.900 | $52.900 |
+| Creed | Remera + bermuda + gorra | $84.900 | $89.900 |
+| Pact | Musculosa + bermuda + shaker | $72.900 | |
+| Rite | Musculosa + shaker + medias | $39.900 | |
+| Covenant | Remera + bermuda + gorra + medias + shaker | $99.900 | $104.900 |
+
+Sueltos: remera over $24.900 (washed $29.900), bermuda baggy $44.900, musculosa $24.900. Los nombres de los packs son una propuesta.
+
+**Cómo se abre la venta de la ropa:** la tienda web la ofrece solo con la variable `VENTA_ROPA=1` en el servidor (además de `VENTA_ABIERTA=1`). Sin ella, ni la ropa ni sus packs aparecen y el servidor rechaza esos pedidos. Las fotos de la ropa ya están cargadas en `web/src/fotos.js` (la bermuda crema usa las fotos "bermuda-blanca"). La Caja del juego todavía no vende ropa: por ahora se registra por el bot.
+
 En el sistema cada talle es un producto distinto (por ejemplo `remera-washed-m`, `bermuda-gris-topo-xl`).
 
 ## Por confirmar
 
-- Cuándo se abre la venta del Drop 00 y cuánto detalle se muestra. Hoy lo público es solo "Drop 00 en 2026" (y "Drop 01 en 2027"), sin meses ni días.
+- Cuándo se abre la venta del Drop 00 y cuánto detalle se muestra. Hoy lo público es solo "Drop 00 en 2026" (el Drop 01 ya no lleva año: se adelantó), sin meses ni días.
 - Shakers: material del vaso, método del logo, medidas, peso, entrega y estado del pago. La capacidad ya está (700 ml).
 - Entrega de las medias.
 - Composición y etiquetado de medias y gorras (composición de fibras, origen y cuidado). Las medias no llevan etiqueta tejida: ver si alcanza con un *hangtag* impreso y consultarlo con un contador.

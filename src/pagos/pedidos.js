@@ -4,7 +4,7 @@
 //   pedidosParaEnviar / marcarDespachado la lista de lo pagado que falta mandar y el cierre con el código de seguimiento
 import { randomBytes } from "node:crypto";
 import { ErrorCodigo } from "../descuentos/codigos.js";
-import { ErrorInventario, PRODUCTOS, aplicarInventario, leerInventario, lineaDeVenta } from "../programacion/inventario.js";
+import { CATALOGO, ErrorInventario, GRUPOS_ROPA, PRODUCTOS, aplicarInventario, leerInventario, lineaDeVenta } from "../programacion/inventario.js";
 import { avisarCambioDeStock } from "../programacion/stock-eventos.js";
 import { RETIRO, WHATSAPP_VISIBLE, enlaceWhatsApp } from "./contacto.js";
 
@@ -84,7 +84,7 @@ export function validarEntrega(e) {
 }
 
 // cotizarEnvio({ cp, lineas }) → { costo, servicio }. Sin cotizador no se vende con envío: solo retiro.
-export async function crearPedido({ repo, mp, cuerpo, cotizarEnvio = null, codigos = null, urlPublica, urlLanding, ahora = Date.now() }) {
+export async function crearPedido({ repo, mp, cuerpo, ventaRopa = false, cotizarEnvio = null, codigos = null, urlPublica, urlLanding, ahora = Date.now() }) {
   const comprador = validarComprador(cuerpo?.comprador);
   const entrega = validarEntrega(cuerpo?.entrega);
   const crudos = Array.isArray(cuerpo?.items) ? cuerpo.items : [];
@@ -105,11 +105,13 @@ export async function crearPedido({ repo, mp, cuerpo, cotizarEnvio = null, codig
     envio = { costo: cotizado.costo, servicio: texto(cotizado.servicio, 60) };
   }
 
+  if (!ventaRopa && crudos.some((c) => CATALOGO[String(c?.producto ?? "").toLowerCase()]?.ropa)) throw new ErrorPedido("Esos productos todavía no están a la venta.", 409);
+
   const id = randomBytes(12).toString("hex");
   // Aparta el stock ya, en la misma cola que los pagos: lo que otro pedido sin pagar tiene apartado no se ofrece de nuevo
   const total = {};
   for (const l of lineas) for (const [sku, n] of Object.entries(l.descuenta)) total[sku] = (total[sku] ?? 0) + n;
-  const lineasGuardadas = crudos.map((c) => ({ producto: c.producto, cantidad: c.cantidad ?? 1, ...(c.gorra ? { gorra: c.gorra } : {}), ...(c.shaker ? { shaker: c.shaker } : {}), ...(c.medias ? { medias: c.medias } : {}), ...(c.talle ? { talle: c.talle } : {}), ...(c.color ? { color: c.color } : {}) }));
+  const lineasGuardadas = crudos.map((c) => ({ producto: c.producto, cantidad: c.cantidad ?? 1, ...(c.gorra ? { gorra: c.gorra } : {}), ...(c.shaker ? { shaker: c.shaker } : {}), ...(c.medias ? { medias: c.medias } : {}), ...(c.talle ? { talle: c.talle } : {}), ...(c.color ? { color: c.color } : {}), ...Object.fromEntries(GRUPOS_ROPA.flatMap((g) => [c[g] ? [g, c[g]] : null, c[`talle_${g}`] ? [`talle_${g}`, c[`talle_${g}`]] : null]).filter(Boolean)) }));
   await enCola(async () => {
     const pedidos = await leerPedidos(repo);
     const inv = await leerInventario(repo);

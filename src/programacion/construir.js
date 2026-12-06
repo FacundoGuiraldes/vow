@@ -40,6 +40,7 @@ export async function construirProgramacion({ pool, env = process.env, fetchFn =
   const llm = env.GEMINI_API_KEY ? crearLLMGemini({ apiKey: env.GEMINI_API_KEY, modelo: env.GEMINI_MODELO_CHAT || undefined, fetchFn }) : null;
 
   // Códigos de descuento para la lista de espera: los códigos funcionan siempre; el envío de mails exige la cuenta de Gmail de VOW
+  // DECISIÓN (4/12/2026): el Drop 01 reutiliza los códigos del Drop 00. DROP_ACTUAL se queda en "00" (es el ciclo de códigos, no el nombre del drop): subirlo a "01" apagaría los códigos que ya tiene la gente.
   // Cada drop tiene sus códigos. Del Drop 01 en adelante solo reciben código quienes se anotaron antes de LISTA_CORTE (el día que se lanzó el Drop 00)
   const drop = env.DROP_ACTUAL || "00";
   const corte = env.LISTA_CORTE ? new Date(env.LISTA_CORTE) : null;
@@ -88,6 +89,7 @@ export async function construirProgramacion({ pool, env = process.env, fetchFn =
       mp: crearClienteMercadoPago({ accessToken: env.MERCADOPAGO_ACCESS_TOKEN, fetchFn }),
       secretoWebhook: env.MERCADOPAGO_WEBHOOK_SECRETO,
       ventaAbierta: env.VENTA_ABIERTA === "1",
+      ventaRopa: env.VENTA_ROPA === "1", // la ropa y sus packs en la tienda web: se prende el día del anuncio
       codigos,
       consultaCodigo,
       arrepentimientos: crearArrepentimientos({

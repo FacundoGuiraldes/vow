@@ -1,7 +1,7 @@
 // La web nunca debe ofrecer más de lo que hay, y el servidor nunca debe aceptar más de lo que hay: se prueba cada producto y combo contra muchas situaciones de stock.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { CATALOGO, aplicarInventario } from "../programacion/inventario.js";
+import { CATALOGO, PRODUCTOS, aplicarInventario } from "../programacion/inventario.js";
 import { crearRepositorioMemoria } from "../programacion/repositorio-memoria.js";
 import { ErrorPedido, crearPedido } from "./pedidos.js";
 import { TOPE_POR_COMPRA, disponibilidadDe } from "./disponibilidad.js";
@@ -10,21 +10,22 @@ import { ajustarCarrito, maximoParaSumar } from "../../web/src/stock-carrito.js"
 const COMPRADOR = { nombre: "Ana Pérez", email: "ana@mail.com", telefono: "11 5555-1234" };
 const base = { urlPublica: "https://api.vow.test", urlLanding: "https://vow.test" };
 const mp = { crearPreferencia: async (p) => ({ init_point: `https://mp.test/${p.external_reference}` }) };
-const SKUS = ["gorra-negra", "gorra-beige", "shaker-negro", "shaker-claro", "medias-negro-grande", "medias-negro-super", "medias-hueso-grande", "medias-hueso-super", "medias-beige-grande", "medias-beige-super"];
-const COLOR = { gorra: "negra", shaker: "claro", medias: "negro", talle: "grande" }; // los colores que se piden en la prueba
+const SKUS = Object.keys(PRODUCTOS);
+const COLOR = { gorra: "negra", shaker: "claro", medias: "negro", talle: "grande", remera: "washed", talle_remera: "m", bermuda: "crema", talle_bermuda: "l", musculosa: "negra", talle_musculosa: "xl" };
+const ROPA = ["remera", "bermuda", "musculosa"]; // los colores que se piden en la prueba
 
 const conStock = async (stock) => {
   const repo = crearRepositorioMemoria();
   for (const [sku, cantidad] of Object.entries(stock)) if (cantidad > 0) await aplicarInventario(repo, { tipo: "entrada", sku, cantidad });
   return repo;
 };
-const lineaDe = (producto, cantidad) => ({ producto, cantidad, ...Object.fromEntries(CATALOGO[producto].usa.flatMap(([g]) => (g === "medias" ? [["medias", COLOR.medias], ["talle", COLOR.talle]] : [[g, COLOR[g]]]))) });
-const skusDe = (producto) => CATALOGO[producto].usa.map(([g]) => (g === "medias" ? "medias-negro-grande" : `${g}-${COLOR[g]}`));
+const lineaDe = (producto, cantidad) => ({ producto, cantidad, ...Object.fromEntries(CATALOGO[producto].usa.flatMap(([g]) => (g === "medias" ? [["medias", COLOR.medias], ["talle", COLOR.talle]] : ROPA.includes(g) ? [[g, COLOR[g]], [`talle_${g}`, COLOR[`talle_${g}`]]] : [[g, COLOR[g]]]))) });
+const skusDe = (producto) => CATALOGO[producto].usa.map(([g]) => (g === "medias" ? "medias-negro-grande" : ROPA.includes(g) ? `${g}-${COLOR[g]}-${COLOR[`talle_${g}`]}` : `${g}-${COLOR[g]}`));
 const pedidoAceptado = async (stock, producto, cantidad) => {
   const repo = await conStock(stock);
   const { color, ...linea } = lineaDe(producto, cantidad);
   try {
-    await crearPedido({ repo, mp, ...base, cuerpo: { items: [linea], comprador: COMPRADOR, entrega: { tipo: "retiro" } } });
+    await crearPedido({ repo, mp, ventaRopa: true, ...base, cuerpo: { items: [linea], comprador: COMPRADOR, entrega: { tipo: "retiro" } } });
     return true;
   } catch (error) {
     if (error instanceof ErrorPedido && error.estado === 409) return false;
@@ -39,7 +40,7 @@ describe("lo que ofrece la web coincide con lo que acepta el servidor", () => {
       const relevantes = skusDe(producto);
       const combos = relevantes.reduce((acc, sku) => acc.flatMap((c) => NIVELES.map((n) => ({ ...c, [sku]: n }))), [{}]);
       for (const stock of combos) {
-        const info = disponibilidadDe(Object.fromEntries(SKUS.map((s) => [s, stock[s] ?? 0])));
+        const info = disponibilidadDe(Object.fromEntries(SKUS.map((s) => [s, stock[s] ?? 0])), { ropa: true });
         const def = info.productos.find((p) => p.id === producto);
         const ofrecido = maximoParaSumar(def, COLOR, info.maximos, [], info.productos);
         // El mayor n (hasta el tope) que el servidor acepta

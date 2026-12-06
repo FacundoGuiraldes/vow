@@ -32,7 +32,7 @@ const presentacion = [
   { lineas: ["Lo que", "firmás", "con vos", "no se", "rompe"], fondo: COLOR.negro, tinta: COLOR.hueso, apoyo: COLOR.topo },
   { lineas: ["Construí", "en silencio.", "Que hable", "el tiempo"], fondo: COLOR.hueso, tinta: COLOR.negro, apoyo: COLOR.topo },
   { espaciado: 0.02, lineas: ["Simples a", "propósito.", "Diseño hecho", "con criterio."], tamano: 80, fondo: COLOR.negro, tinta: COLOR.hueso, apoyo: COLOR.topo },
-  { espaciado: 0.02, lineas: ["Drop 01", "en 2027.", "Anotate en la", "lista de", "espera."], tamano: 72, fondo: COLOR.beige, tinta: COLOR.negro, apoyo: COLOR.negro, cierre: "Link en la bio" },
+  { espaciado: 0.02, lineas: ["Drop 01.", "Anotate en la", "lista de", "espera."], tamano: 72, fondo: COLOR.beige, tinta: COLOR.negro, apoyo: COLOR.negro, cierre: "Link en la bio" },
 ];
 
 export const CARRUSELES = {
@@ -49,7 +49,7 @@ export function revisarLaminas(laminas = LAMINAS) {
     return [
       ...revisarReglas(texto),
       ...revisarTextoAlPublico(texto),
-      ...cifrasNoPermitidas(texto).map((cifra) => ({ regla: "cifra que no está en los datos", fragmento: cifra })), // solo 01 y 2027
+      ...cifrasNoPermitidas(texto).map((cifra) => ({ regla: "cifra que no está en los datos", fragmento: cifra })), // solo 00, 01 y 2026
     ].map((p) => ({ lamina: i + 1, ...p }));
   });
 }

@@ -3,8 +3,13 @@
 
 export const TOPE_POR_LINEA = 5; // unidades de un mismo producto por línea del carrito (igual que el servidor)
 
-// Las medias van por color (linea.medias) y talle (linea.talle)
-const skuDe = (grupo, linea) => (grupo === 'medias' ? `medias-${linea.medias}-${linea.talle}` : `${grupo}-${linea[grupo]}`);
+// Las medias van por color (linea.medias) y talle (linea.talle); la ropa, por color (linea.remera...) y talle (linea.talle_remera...)
+export const GRUPOS_ROPA = ['remera', 'bermuda', 'musculosa'];
+const skuDe = (grupo, linea) => {
+  if (grupo === 'medias') return `medias-${linea.medias}-${linea.talle}`;
+  if (GRUPOS_ROPA.includes(grupo)) return `${grupo}-${linea[grupo]}-${linea[`talle_${grupo}`]}`;
+  return `${grupo}-${linea[grupo]}`;
+};
 
 // Lo que descuenta una línea de cada SKU
 export function unidadesDeLinea(producto, linea) {
