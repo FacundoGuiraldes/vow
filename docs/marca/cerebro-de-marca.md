@@ -7,7 +7,7 @@ Este archivo es la fuente única de cómo habla y cómo se ve VOW. Todo contenid
 - Marca argentina de indumentaria y accesorios para entrenar (prendas técnicas, grips, straps). Es una marca independiente, propia de Facundo.
 - Idea central: **la promesa**. Algo que te prometés a vos mismo y cumplís. Es un compromiso con uno mismo, no un texto: no se muestra escrita en papel ni se propone un ritual de escribirla.
 - Sobre la palabra "voto": es el nombre interno de la idea (así se llamó al principio y aparece en el manifiesto de la landing), pero se evita en la comunicación porque suena a elecciones. Se dice "promesa".
-- Lanzamiento: el Drop 01 sale en **2027** (definido por Facundo) y el Drop 00 en **2026** (también definido por Facundo, ver abajo). Son las únicas fechas públicas, se pueden decir en las piezas y en el Instagram, y no se agregan meses ni días.
+- Lanzamiento: el Drop 00 salió en **2026** y el **Drop 01** (la ropa: remeras, bermudas y musculosas) se adelantó a diciembre de 2026 (definido por Facundo). **No se menciona 2027 ni que el Drop 01 "va a salir" más adelante**, y no hace falta aclarar el cambio. No se agregan meses ni días salvo que Facundo lo indique.
 - **Drop 00** (definido por Facundo): una tanda chica de accesorios hechos en Argentina (gorras, medias y shakers) que se vende por Instagram antes del Drop 01. El detalle está en `docs/productos/stock-inicial.md`. Ya se anuncia como adelanto: se puede nombrar "Drop 00" con su año, **2026**, y nada más. No se publican productos, precios, cantidades ni stock del Drop 00, ni meses o días, hasta que Facundo defina cómo se comunica. El Estratega solo lo nombra si Facundo lo pide, está en las novedades o es el foco de la semana; en ese caso puede mostrar indicios concretos (un bordado de cerca, el color de un hilo) sin precios, cantidades ni stock.
 - Bio de Instagram (@vow_ar), definida por Facundo: **"Una promesa con vos. Indumentaria y accesorios fitness. Lista de espera"**. Se dice "con vos" y no "para vos": la promesa la hace uno consigo mismo, la marca no se la hace a nadie.
 - En una frase: **simplicidad estética para quienes disfrutan entrenar y verse bien haciéndolo, sin dejar de ser simples.**
@@ -64,7 +64,7 @@ El problema de las sugerencias de la IA no son las reglas duras, es el tono: fra
 **Qué sí (en el orden en que conviene probar):**
 1. **Algo concreto y real que le pasa a quien entrena**, dicho con palabras de todos los días. Ejemplos del mismo estilo que ya aprobaste: "¿Hoy no tenés ganas? Entrená igual." (toma 1 del reel de la promesa), "Esto lo dibujo cada vez que cumplo." (reel del logo).
 2. **Una pregunta simple y directa** que se pueda contestar en un comentario: "¿Y vos? ¿Qué te prometés?" (reel del logo).
-3. **Un hecho verdadero de VOW**, sin inventar nada: qué es la marca, para quién es, cómo se anota alguien a la lista, que el Drop 01 sale en 2027. Contado como lo contaría una persona.
+3. **Un hecho verdadero de VOW**, sin inventar nada: qué es la marca, para quién es, cómo se anota alguien a la lista, que el Drop 01 ya está acá. Contado como lo contaría una persona.
 4. **Una frase corta y afirmativa de compromiso**, como las aprobadas de la sección 8. Es el recurso más fácil de gastar: no más de una por semana.
 
 **Si no hay nada concreto y verdadero para decir, se propone menos, no se rellena.** Una story necesita una razón (mostrar algo real o invitar a anotarse con un motivo claro); una story que solo "genera expectativa" no se hace.

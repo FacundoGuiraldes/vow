@@ -17,7 +17,7 @@ test("el guion cumple las reglas de marca", () => {
   assert.deepEqual(revisarGuion(), []);
 });
 
-test("el guion rechaza modo bestia, una cifra que no es 01 ni 2027 y explicar la marca por dentro", () => {
+test("el guion rechaza modo bestia, una cifra que no es 00, 01 ni 2026 y explicar la marca por dentro", () => {
   assert.ok(revisarGuion("Modo bestia").length > 0);
   assert.ok(revisarGuion("Drop 01 en 2028").some((p) => p.regla === "cifra que no está en los datos"));
   assert.ok(revisarGuion("Nuestra paleta y tipografía").some((p) => p.regla === "explica la marca por dentro"));

@@ -17,6 +17,20 @@ export const PRODUCTOS = {
   "medias-beige-grande": { nombre: "Medias beige Grande", corto: "Medias beige Grande", grupo: "medias" },
   "medias-beige-super": { nombre: "Medias beige Súper", corto: "Medias beige Súper", grupo: "medias" },
 };
+// Ropa (llegó en diciembre): prenda + color + talle. Está en el Almacén pero NO en CATALOGO: no se vende en la tienda hasta que Facundo la anuncie.
+export const TALLES_ROPA = ["S", "M", "L", "XL"];
+export const PRENDAS = {
+  remera: { nombre: "Remera", colores: { washed: "washed", beige: "beige" } },
+  bermuda: { nombre: "Bermuda baggy", colores: { negra: "negra", crema: "crema" } },
+  musculosa: { nombre: "Musculosa", colores: { "gris-topo": "gris topo", negra: "negra" } },
+};
+for (const [grupo, p] of Object.entries(PRENDAS)) {
+  for (const [color, etiqueta] of Object.entries(p.colores)) {
+    for (const talle of TALLES_ROPA) {
+      PRODUCTOS[`${grupo}-${color}-${talle.toLowerCase()}`] = { nombre: `${p.nombre} ${etiqueta} ${talle}`, corto: `${p.nombre} ${etiqueta} ${talle}`, grupo };
+    }
+  }
+}
 export const SKUS = Object.keys(PRODUCTOS);
 
 // Lo que se vende: cada uno descuenta de uno o más SKUs. gorra/shaker piden color porque hay dos.
@@ -30,6 +44,21 @@ export const CATALOGO = {
   medias2: { nombre: "Medias x2", precio: 15900, usa: [["medias", 2]] },
   medias3: { nombre: "Medias x3", precio: 22900, usa: [["medias", 3]] },
 };
+// Ropa y sus packs: se venden en la Caja y por el bot siempre; la tienda web solo los ofrece con VENTA_ROPA=1 (ver disponibilidad.js).
+// El precio es el de la remera beige; la remera washed suma el recargo (los packs con remera tienen dos precios).
+const RECARGO_WASHED = { remera: { washed: 5000 } };
+Object.assign(CATALOGO, {
+  remera: { nombre: "Remera over", precio: 24900, recargo: RECARGO_WASHED, ropa: true, usa: [["remera", 1]] },
+  bermuda: { nombre: "Bermuda baggy", precio: 44900, ropa: true, usa: [["bermuda", 1]] },
+  musculosa: { nombre: "Musculosa", precio: 24900, ropa: true, usa: [["musculosa", 1]] },
+  bond: { nombre: "Pack Bond (remera + bermuda)", precio: 64900, recargo: RECARGO_WASHED, ropa: true, usa: [["remera", 1], ["bermuda", 1]] },
+  sworn: { nombre: "Pack Sworn (remera + gorra)", precio: 47900, recargo: RECARGO_WASHED, ropa: true, usa: [["remera", 1], ["gorra", 1]] },
+  creed: { nombre: "Pack Creed (remera + bermuda + gorra)", precio: 84900, recargo: RECARGO_WASHED, ropa: true, usa: [["remera", 1], ["bermuda", 1], ["gorra", 1]] },
+  pact: { nombre: "Pack Pact (musculosa + bermuda + shaker)", precio: 72900, ropa: true, usa: [["musculosa", 1], ["bermuda", 1], ["shaker", 1]] },
+  rite: { nombre: "Pack Rite (musculosa + shaker + medias)", precio: 39900, ropa: true, usa: [["musculosa", 1], ["shaker", 1], ["medias", 1]] },
+  covenant: { nombre: "Pack Covenant (remera + bermuda + gorra + medias + shaker)", precio: 99900, recargo: RECARGO_WASHED, ropa: true, usa: [["remera", 1], ["bermuda", 1], ["gorra", 1], ["medias", 1], ["shaker", 1]] },
+});
+export const GRUPOS_ROPA = Object.keys(PRENDAS);
 const COLORES = { gorra: { negra: "gorra-negra", beige: "gorra-beige" }, shaker: { negro: "shaker-negro", claro: "shaker-claro" } };
 export const COLORES_MEDIAS = ["negro", "hueso", "beige"];
 export const TALLES_MEDIAS = { grande: "37 al 40", super: "41 al 44" };
@@ -75,6 +104,16 @@ function skuMedias(color, talle, nombreItem) {
   return `medias-${c}-${t}`;
 }
 
+// Ropa: color + talle de cada prenda. La línea trae `remera: "washed"` y `talle_remera: "M"` (un producto de una sola prenda también acepta `color` y `talle`).
+function skuRopa(grupo, color, talle, nombreItem) {
+  const p = PRENDAS[grupo];
+  const c = limpiar(color, 20).toLowerCase().replace(/\s+/g, "-");
+  const t = limpiar(talle, 5).toLowerCase();
+  if (!p.colores[c]) throw new ErrorInventario(`${nombreItem}: falta el color de ${p.nombre.toLowerCase()} (${Object.keys(p.colores).join(", ")}).`);
+  if (!TALLES_ROPA.some((x) => x.toLowerCase() === t)) throw new ErrorInventario(`${nombreItem}: falta el talle de ${p.nombre.toLowerCase()} (${TALLES_ROPA.join(", ")}).`);
+  return { sku: `${grupo}-${c}-${t}`, color: c };
+}
+
 // Convierte una línea de venta en lo que descuenta, o tira ErrorInventario
 export function lineaDeVenta(item) {
   const producto = limpiar(item?.producto, 20).toLowerCase();
@@ -82,11 +121,18 @@ export function lineaDeVenta(item) {
   if (!def) throw new ErrorInventario(`Producto desconocido. Se vende: ${Object.keys(CATALOGO).join(", ")}.`);
   const cantidad = entero(item.cantidad ?? 1, `La cantidad de ${def.nombre}`, { max: 1000 });
   if (item.precio !== undefined && item.precio !== null && item.precio !== "") throw new ErrorInventario("El precio lo define el sistema: no se puede cambiar al registrar una venta.");
-  const precio = def.precio;
+  let precio = def.precio;
   const colores = {};
   const descuenta = {};
+  // En un producto de una sola prenda alcanza con `color` y `talle`
+  const soloUnaPrenda = def.usa.length === 1 && GRUPOS_ROPA.includes(def.usa[0][0]);
   for (const [grupo, porUnidad] of def.usa) {
-    const sku = grupo === "medias" ? skuMedias(item.medias ?? item.color, item.talle, def.nombre) : skuDe(grupo, grupo === "gorra" ? item.gorra ?? item.color : item.shaker ?? item.color, def.nombre);
+    let sku;
+    if (GRUPOS_ROPA.includes(grupo)) {
+      const r = skuRopa(grupo, item[grupo] ?? (soloUnaPrenda ? item.color : undefined), item[`talle_${grupo}`] ?? (soloUnaPrenda ? item.talle : undefined), def.nombre);
+      sku = r.sku;
+      precio += def.recargo?.[grupo]?.[r.color] ?? 0;
+    } else sku = grupo === "medias" ? skuMedias(item.medias ?? item.color, item.talle, def.nombre) : skuDe(grupo, grupo === "gorra" ? item.gorra ?? item.color : item.shaker ?? item.color, def.nombre);
     colores[grupo] = sku;
     descuenta[sku] = (descuenta[sku] ?? 0) + porUnidad * cantidad;
   }
@@ -181,7 +227,7 @@ export function vistaInventario(inv, hoy = new Date().toISOString().slice(0, 10)
   return {
     stock: inv.stock,
     productos: Object.fromEntries(Object.entries(PRODUCTOS).map(([k, v]) => [k, v.nombre])),
-    catalogo: Object.fromEntries(Object.entries(CATALOGO).map(([k, v]) => [k, { nombre: v.nombre, precio: v.precio, usa: v.usa, pide: v.usa.map(([g]) => g) }])),
+    catalogo: Object.fromEntries(Object.entries(CATALOGO).filter(([, v]) => !v.ropa).map(([k, v]) => [k, { nombre: v.nombre, precio: v.precio, usa: v.usa, pide: v.usa.map(([g]) => g) }])),
     ventas: ventas.slice(0, 30),
     totales: { ventas: vivas.length, importe: vivas.reduce((a, v) => a + v.importe, 0), hoy: { ventas: delDia.length, importe: delDia.reduce((a, v) => a + v.importe, 0), unidades: unidades(delDia) } },
     movimientos: inv.movimientos.slice(-10),
@@ -198,7 +244,7 @@ export function markdownDeInventario(inv) {
 }
 
 // Carga única del stock real: deja cada SKU en la cantidad indicada con un solo movimiento. Se usa una sola vez (la marca queda en el estado).
-export function cargarStockInicial(repo, objetivo, { marca, ahora = Date.now() } = {}) {
+export function cargarStockInicial(repo, objetivo, { marca, titulo = "Stock inicial del Drop 00", ahora = Date.now() } = {}) {
   return enCola(async () => {
     if (await repo.leerEstado(marca)) return null;
     const inv = await leerInventario(repo);
@@ -206,7 +252,7 @@ export function cargarStockInicial(repo, objetivo, { marca, ahora = Date.now() }
       if (!PRODUCTOS[sku]) throw new ErrorInventario(`Producto desconocido: ${sku}.`);
       inv.stock[sku] = entero(n, `El stock de ${sku}`, { min: 0 });
     }
-    const resumen = `Stock inicial del Drop 00 cargado: ${Object.entries(objetivo).map(([s, n]) => `${PRODUCTOS[s].nombre.toLowerCase()} ${n}`).join(", ")}`;
+    const resumen = `${titulo} cargado: ${Object.entries(objetivo).map(([s, n]) => `${PRODUCTOS[s].nombre.toLowerCase()} ${n}`).join(", ")}`;
     inv.movimientos.push({ en: new Date(ahora).toISOString(), origen: "juego", texto: resumen.slice(0, 220) });
     inv.movimientos = inv.movimientos.slice(-MAX_MOVIMIENTOS);
     await repo.guardarEstado("inventario", inv);

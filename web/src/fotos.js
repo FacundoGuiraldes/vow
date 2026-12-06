@@ -2,10 +2,23 @@
 const base = '/img/productos/';
 const f = (nombre) => `${base}${nombre}.webp`;
 
+// Fotos reales de los productos (Drop 00 y Drop 01). La bermuda crema usa las fotos "bermuda-blanca".
 export const FOTOS = {
   gorra: {
-    negra: [f('gorra-negra-frente'), f('gorra-negra-atras')],
-    beige: [f('gorra-beige-frente'), f('gorra-beige-atras')]
+    negra: [f('gorra-negra-frente'), f('gorra-negra-atras'), f('gorra-negra-dada-vuelta')],
+    beige: [f('gorra-beige-frente'), f('gorra-beige-atras'), f('gorra-beige-dada-vuelta')]
+  },
+  remera: {
+    washed: [f('remera-negra-washed-frente'), f('remera-negra-washed-lateral'), f('remera-negra-washed-atras')],
+    beige: [f('remera-beige-frente'), f('remera-beige-lateral'), f('remera-beige-atras')]
+  },
+  bermuda: {
+    negra: [f('bermuda-negra-frente'), f('bermuda-negra-lateral'), f('bermuda-negra-atras')],
+    crema: [f('bermuda-blanca-frente'), f('bermuda-blanca-lateral'), f('bermuda-blanca-atras')]
+  },
+  musculosa: {
+    'gris-topo': [f('musculosa-gris-frente'), f('musculosa-gris-atras')],
+    negra: [f('musculosa-negra-frente'), f('musculosa-negra-atras')]
   },
   shaker: {
     negro: [f('shaker-negro-1'), f('shaker-negro-2')],
@@ -20,6 +33,9 @@ export const FOTOS = {
 };
 
 export const ALT = {
+  remera: (c) => `Remera VOW ${c}`,
+  bermuda: (c) => `Bermuda baggy VOW ${c}`,
+  musculosa: (c) => `Musculosa VOW ${c}`,
   gorra: (c) => `Gorra VOW ${c}`,
   shaker: (c) => `Shaker VOW ${c}`,
   medias: (c) => `Medias VOW ${c}`

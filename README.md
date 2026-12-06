@@ -209,7 +209,7 @@ npm run semana -- --semana 2026-11-02 --aprobar aprobar-plan   # aprueba; al vol
 
 Qué cuida el sistema para que la IA no se descontrole:
 
-- **Nada de datos inventados:** toda cifra de un texto tiene que existir en los datos cargados. Hoy solo existen "01" (de Drop 01) y "2027".
+- **Nada de datos inventados:** toda cifra de un texto tiene que existir en los datos cargados. Hoy solo existen "00" (de Drop 00), "01" (de Drop 01) y "2026".
 - **Tono de marca verificable:** las reglas duras de `src/agents/reglas-marca.js` (voseo, promesas de resultados físicos, urgencia falsa, cifras inventadas) frenan un flujo; las de estilo (motivación vacía, emojis, etc.) quedan como avisos de edición.
 - **Los errores dicen dónde están:** un rechazo por una cifra muestra la frase donde aparece, para decidir si fue un error real o una regla demasiado estricta.
 - **Gasto acotado:** `--tope-usd` por corrida y un tope mensual que corta antes de llamar a la API (se configura con `TOPE_MENSUAL_USD`, por defecto US$ 5). Con `--simulado` ningún comando gasta.
