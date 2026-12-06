@@ -57,7 +57,7 @@ describe("la tienda web", () => {
     assert.deepEqual(apagada.productos.map((p) => p.id), Object.keys(CATALOGO).filter((k) => !CATALOGO[k].ropa));
     assert.equal(apagada.colores.remera, undefined);
     const prendida = disponibilidadDe({ ...completo, "gorra-negra": 9 }, { ropa: true });
-    assert.deepEqual(prendida.productos.map((p) => p.id), Object.keys(CATALOGO));
+    assert.deepEqual(prendida.productos.map((p) => p.id), [...Object.keys(CATALOGO).filter((k) => CATALOGO[k].ropa), ...Object.keys(CATALOGO).filter((k) => !CATALOGO[k].ropa)]); // la ropa primero
     assert.equal(prendida.colores.remera.washed.m, true);
     assert.equal(prendida.colores.bermuda.crema.xl, true);
     assert.equal(prendida.productos.find((p) => p.id === "bond").recargo.remera.washed, 5000);
