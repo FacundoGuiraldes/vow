@@ -24,14 +24,26 @@ describe("galería de productos", () => {
     ]) {
       const d = diapositivas(pide, colores);
       assert.equal(d[0].tipo, "conjunto");
-      assert.equal(d.length, 1 + 4);
+      const total = pide.reduce((n, g) => n + FOTOS[g][colores[g]].length, 0);
+      assert.equal(d.length, 1 + total);
+    }
+  });
+
+  test("toda la ropa tiene fotos en todos sus colores", () => {
+    const colores = { remera: ["washed", "beige"], bermuda: ["negra", "crema"], musculosa: ["gris-topo", "negra"] };
+    for (const [grupo, lista] of Object.entries(colores)) {
+      for (const color of lista) {
+        const d = diapositivas([grupo], { [grupo]: color });
+        assert.ok(d.length >= 2, `${grupo} ${color} sin fotos`);
+        assert.ok(d.every((x) => x.src.endsWith(".webp")));
+      }
     }
   });
 });
 
-test("un producto de ropa sin fotos cargadas no rompe la galería", () => {
-  assert.deepEqual(diapositivas(["remera"], { remera: "washed" }), []);
-  const pack = diapositivas(["remera", "gorra"], { remera: "washed", gorra: "negra" });
+test("un color sin fotos cargadas no rompe la galería", () => {
+  assert.deepEqual(diapositivas(["remera"], { remera: "sin-fotos" }), []);
+  const pack = diapositivas(["remera", "gorra"], { remera: "sin-fotos", gorra: "negra" });
   assert.equal(pack[0].tipo, "conjunto"); // la portada junta lo que sí tiene foto
-  assert.match(pack[0].alt, /Remera VOW washed/);
+  assert.match(pack[0].alt, /Remera VOW sin-fotos/);
 });

@@ -2,7 +2,7 @@
 
 Guía viva del lanzamiento: qué está listo, qué falta y en qué orden se hace el día de abrir la venta. Se actualiza a medida que se cierran pendientes.
 
-**Drop 00** es el primer lanzamiento: stock real (gorras, shakers y medias) vendido con la tienda propia de VOW. **Drop 01** es la colección que sigue (el catálogo de 7 piezas que hoy muestra la landing).
+**Drop 00** es el primer lanzamiento: stock real (gorras, shakers y medias) vendido con la tienda propia de VOW. **Drop 01** es la ropa (remeras, bermudas, musculosas y sus packs) que llegó en diciembre de 2026 y se anuncia el lunes 7 o martes 8/12. Ya no se habla de 2027.
 
 ## Dónde estamos hoy
 
@@ -20,9 +20,9 @@ Guía viva del lanzamiento: qué está listo, qué falta y en qué orden se hace
 ## Cómo funcionan los códigos
 
 - **Drop 00:** toda persona anotada en la lista de espera hasta el lanzamiento recibe un código del 10 % válido solo en el Drop 00. Lo recibe por mail (lo dispara Facundo a mano desde el chat de VOW HQ) o lo ve en "Consultá tu código".
-- **Drop 01:** como agradecimiento, esas mismas personas (las anotadas **antes** del lanzamiento del 00) reciben un código nuevo del 10 % válido solo en el Drop 01. El código del 00 deja de servir en ese momento, se haya usado o no. Quien se anote después del lanzamiento del 00 no recibe código del 01.
+- **Drop 01 (decisión de Facundo, 4/12/2026):** **no se mandan códigos nuevos** y los códigos del Drop 00 siguen sirviendo como descuento general en cualquier compra, también después de abrir el Drop 01 (un uso por código y hasta su vencimiento). Por eso **`DROP_ACTUAL` se queda en `00`** (es el ciclo de códigos, no el nombre del drop) y no hace falta `LISTA_CORTE`. Tampoco se dispara el envío de códigos desde el chat de VOW HQ por el Drop 01.
 - **No acumulables:** cada persona tiene un solo código por drop y el pedido admite un único código.
-- **Para pasar al Drop 01:** en Render se cambia `DROP_ACTUAL=01` y se carga `LISTA_CORTE` con la fecha de lanzamiento del Drop 00 (por ejemplo `2026-11-14T00:00:00-03:00`, en hora de Argentina). Sin `LISTA_CORTE`, los códigos quedan apagados y el log lo avisa.
+- **Qué NO hacer con el Drop 01:** no cambiar `DROP_ACTUAL` a `01`: apagaría los códigos del 00 (con `DROP_ACTUAL=01` un código del 00 se rechaza con "era para el Drop 00").
 
 ## Antes de abrir la venta
 

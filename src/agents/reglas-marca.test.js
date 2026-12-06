@@ -110,14 +110,14 @@ test("los marcadores de lista de un guion no cuentan como cifras, pero una cifra
   assert.deepEqual(cifrasNoPermitidas("Drop 01 abre pronto"), []);
 });
 
-test("las únicas cifras de la marca son 01 y 2027 (Drop 01) y 00 y 2026 (Drop 00)", () => {
-  assert.deepEqual(CIFRAS_PERMITIDAS, ["00", "01", "2026", "2027"]);
+test("las únicas cifras de la marca son 00 (Drop 00), 01 (Drop 01) y 2026", () => {
+  assert.deepEqual(CIFRAS_PERMITIDAS, ["00", "01", "2026"]);
   assert.deepEqual(cifrasNoPermitidas("Drop 00 en 2026."), []);
   assert.deepEqual(cifrasNoPermitidas("Drop 00 en 2025."), ["2025"]);
-  assert.deepEqual(cifrasNoPermitidas("Drop 01 en 2027."), []);
+  assert.deepEqual(cifrasNoPermitidas("Drop 01 en 2027."), ["2027"]); // el Drop 01 se adelantó: 2027 ya no se dice
   assert.deepEqual(cifrasNoPermitidas("Drop 01 en 2028."), ["2028"]);
-  assert.deepEqual(cifrasNoPermitidas("Sale en marzo de 2027."), []); // el año es dato real
-  assert.deepEqual(cifrasNoPermitidas("Sale el 15 de marzo de 2027."), ["15"]); // un día inventado no
+  assert.deepEqual(cifrasNoPermitidas("Sale en marzo de 2026."), []); // el año es dato real
+  assert.deepEqual(cifrasNoPermitidas("Sale el 15 de marzo de 2026."), ["15"]); // un día inventado no
   assert.deepEqual(cifrasNoPermitidas("Somos 500."), ["500"]);
 });
 
@@ -198,6 +198,6 @@ test("cifrasNoPermitidas: los números dentro de un enlace no cuentan", async ()
   const assert = (await import("node:assert/strict")).default;
   assert.deepEqual(cifrasNoPermitidas("Anotate: https://vow-17x.pages.dev/lista"), []);
   assert.deepEqual(cifrasNoPermitidas("Entrá a vow17.com.ar hoy"), []);
-  assert.deepEqual(cifrasNoPermitidas("Drop 01 en 2027, www.vow-17x.pages.dev"), []);
+  assert.deepEqual(cifrasNoPermitidas("Drop 01, www.vow-17x.pages.dev"), []);
   assert.deepEqual(cifrasNoPermitidas("Quedan 17 unidades"), ["17"]);
 });
