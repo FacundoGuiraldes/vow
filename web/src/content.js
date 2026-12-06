@@ -1,5 +1,5 @@
 export const content = {
-  marquee: "DROP 00 · YA DISPONIBLE · GORRAS, SHAKERS Y MEDIAS · DROP 01 PRONTO · ",
+  marquee: "DROP 01 · YA DISPONIBLE · REMERAS, BERMUDAS Y MUSCULOSAS · DROP 00 · GORRAS, MEDIAS Y SHAKERS · ",
   hero: {
     title: "Tu promesa.\nTu fuerza."
   },

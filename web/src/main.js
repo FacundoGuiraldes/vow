@@ -213,7 +213,7 @@ iniciarProductos(document.getElementById('prods'), reducedMotion);
 iniciarTienda(API_URL, () => {
   // Venta abierta: la tienda se anuncia como apartado propio (cinta, índice y botón del hero)
   document.body.classList.add('venta-abierta');
-  const cinta = 'VENTA ABIERTA · TIENDA DROP 00 · GORRAS, SHAKERS Y MEDIAS · COMPRÁ ACÁ · ';
+  const cinta = 'VENTA ABIERTA · TIENDA DROP 01 · REMERAS, BERMUDAS Y MUSCULOSAS · COMPRÁ ACÁ · ';
   document.getElementById('marquee-text').textContent = cinta.repeat(16);
   document.getElementById('marquee-sr').textContent = cinta.replace(/[\s·]+$/, '');
   document.getElementById('indice-tienda').hidden = false;
