@@ -18,7 +18,8 @@ export function disponibilidadDe(stock, { ropa = false } = {}) {
       ...(ropa ? Object.fromEntries(GRUPOS_ROPA.map((g) => [g, Object.fromEntries(Object.keys(PRENDAS[g].colores).map((c) => [c, Object.fromEntries(TALLES_ROPA.map((t) => [t.toLowerCase(), hay(`${g}-${c}-${t.toLowerCase()}`)]))]))])) : {}) },
     // Unidades de cada SKU que la web puede usar (con tope): nunca deja pedir más (el servidor lo vuelve a revisar al pagar)
     maximos: Object.fromEntries(Object.entries(stock).map(([sku, n]) => [sku, Math.max(0, Math.min(TOPE_INFORMADO, n))])),
-    productos: Object.entries(CATALOGO).filter(([, p]) => ropa || !p.ropa).map(([id, p]) => ({
+    // La ropa y sus packs van primero; después los accesorios (cada grupo conserva el orden del catálogo)
+    productos: Object.entries(CATALOGO).filter(([, p]) => ropa || !p.ropa).sort(([, a], [, b]) => Number(Boolean(b.ropa)) - Number(Boolean(a.ropa))).map(([id, p]) => ({
       id, nombre: p.nombre, precio: p.precio,
       ...(p.recargo ? { recargo: p.recargo } : {}),
       pide: p.usa.map(([g]) => g),
