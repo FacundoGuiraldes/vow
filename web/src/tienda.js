@@ -61,6 +61,9 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   }
 
   const lista = document.getElementById('tienda-lista');
+  const listaPacks = document.getElementById('tienda-packs');
+  const tituloPacks = document.getElementById('tienda-packs-titulo');
+  const esPack = (p) => /^pack\b/i.test(p.nombre) || /\bx\d+$/i.test(p.nombre); // los packs y las medias por cantidad van en su propia sección
   const carritoEl = document.getElementById('tienda-carrito');
   const form = document.getElementById('tienda-form');
   const mensaje = document.getElementById('tienda-msg');
@@ -202,6 +205,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   // Se dibuja de nuevo cada vez que llega un estado (al cargar y en vivo). Lo elegido queda en `eleccion`.
   function dibujarProductos() {
     lista.replaceChildren();
+    listaPacks.replaceChildren();
     refrescadores = [];
     for (const p of estado.productos) {
       // En un pack con varias prendas hay que ver de cuál es cada color y cada talle
@@ -244,7 +248,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
         enPedidoEl.textContent = n ? `En tu pedido: ${n}` : '';
       }
       refrescadores.push(refrescar);
-      lista.append(el('li', { class: 'tienda__producto' },
+      (esPack(p) ? listaPacks : lista).append(el('li', { class: 'tienda__producto' },
         galeria.nodo,
         el('div', { class: 'tienda__info' },
           el('h3', {}, p.nombre),
@@ -253,6 +257,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
           agregar,
           enPedidoEl)));
     }
+    listaPacks.hidden = tituloPacks.hidden = !listaPacks.children.length;
   }
   dibujarProductos();
   dibujarCarrito(); // pinta las tarjetas y deja el pedido vacío

@@ -23,6 +23,7 @@
   --c-bordo: #7A1F24;
   --c-gris-topo: #8C8378;
   --c-hueso: #ECE8E1;
+  --c-washed: #3B3A38;
   /* Curvas de movimiento (guía de diseño web): salida fuerte, nunca ease genérico */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -638,6 +639,7 @@ footer p { color: rgba(236,232,225,0.8); }
 @media (prefers-reduced-motion: reduce) { .wa-flotante { transition: none; } }
 
 /* ---------- Tienda: tarjetas, barra de pedido y panel de compra ---------- */
+.tienda__seccion { margin: 40px 0 0; font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .tienda__lista { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 @media (min-width: 640px) { .tienda__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .tienda__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

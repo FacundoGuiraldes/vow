@@ -1,8 +1,11 @@
-// Sección "Los productos" de la landing: tres productos con fotos reales y selector de color.
+// Sección "Los productos" de la landing: la ropa del Drop 01 y los accesorios del Drop 00, con fotos reales y selector de color.
 // Es contenido estático: no depende de la API ni de que la venta esté abierta.
 import { FOTOS, ALT } from './fotos.js';
 
 const PRODUCTOS = [
+  { grupo: 'remera', nombre: 'Remera', detalle: 'Corte over. Isotipo al frente y VOW en la espalda. Negra washed o beige.', colores: [['washed', 'Negra washed', '--c-washed'], ['beige', 'Beige', '--c-beige']] },
+  { grupo: 'bermuda', nombre: 'Bermuda', detalle: 'Bermuda baggy con VOW a lo largo de la pierna. En negra o crema.', colores: [['negra', 'Negra', '--c-negro'], ['crema', 'Crema', '--c-hueso']] },
+  { grupo: 'musculosa', nombre: 'Musculosa', detalle: 'Con VOW al frente y el isotipo en la espalda. En gris topo o negra.', colores: [['gris-topo', 'Gris topo', '--c-gris-topo'], ['negra', 'Negra', '--c-negro']] },
   { grupo: 'gorra', nombre: 'Gorra', detalle: 'Isotipo al frente y VOW atrás. En negra o beige.', colores: [['negra', 'Negra', '--c-negro'], ['beige', 'Beige', '--c-beige']] },
   { grupo: 'medias', nombre: 'Medias', detalle: 'Isotipo y VOW en la caña, talón y puntera en contraste. Talle grande (37 al 40) o súper (41 al 44).', colores: [['negro', 'Negro', '--c-negro'], ['hueso', 'Hueso', '--c-hueso'], ['beige', 'Beige', '--c-beige']] },
   { grupo: 'shaker', nombre: 'Shaker', detalle: 'Con el isotipo y VOW estampados. En negro o claro.', colores: [['negro', 'Negro', '--c-negro'], ['claro', 'Claro', '--c-hueso']] }

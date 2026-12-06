@@ -1,15 +1,15 @@
 import { test, expect } from "../fixtures";
 import { aislarLanding } from "../support/mocks";
 
-test.describe("Productos del Drop 00", { tag: "@funcional" }, () => {
+test.describe("Productos del Drop 01 y del Drop 00", { tag: "@funcional" }, () => {
   test.beforeEach(async ({ page }) => {
     await aislarLanding(page);
   });
 
-  test("muestra solo gorra, medias y shaker con su foto", async ({ landing, catalogo }) => {
+  test("muestra la ropa del Drop 01 y los accesorios del Drop 00, cada uno con su foto", async ({ landing, catalogo }) => {
     await landing.abrir();
-    await expect(catalogo.productos).toHaveCount(3);
-    for (const nombre of ["Gorra", "Medias", "Shaker"]) {
+    await expect(catalogo.productos).toHaveCount(6);
+    for (const nombre of ["Remera", "Bermuda", "Musculosa", "Gorra", "Medias", "Shaker"]) {
       await expect(catalogo.producto(nombre).getByRole("img").first()).toBeAttached();
     }
   });
