@@ -16,6 +16,30 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 | Medias hueso Súper | 18 |
 | Medias beige Grande | 17 |
 | Medias beige Súper | 18 |
+| Remera washed S | 3 |
+| Remera washed M | 7 |
+| Remera washed L | 7 |
+| Remera washed XL | 3 |
+| Remera beige S | 3 |
+| Remera beige M | 7 |
+| Remera beige L | 7 |
+| Remera beige XL | 3 |
+| Bermuda baggy negra S | 3 |
+| Bermuda baggy negra M | 7 |
+| Bermuda baggy negra L | 7 |
+| Bermuda baggy negra XL | 3 |
+| Bermuda baggy crema S | 3 |
+| Bermuda baggy crema M | 7 |
+| Bermuda baggy crema L | 7 |
+| Bermuda baggy crema XL | 3 |
+| Musculosa gris topo S | 3 |
+| Musculosa gris topo M | 7 |
+| Musculosa gris topo L | 7 |
+| Musculosa gris topo XL | 3 |
+| Musculosa negra S | 3 |
+| Musculosa negra M | 7 |
+| Musculosa negra L | 7 |
+| Musculosa negra XL | 3 |
 
 ## Ventas
 
@@ -27,6 +51,7 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 
 ## Últimos movimientos
 
+- 2026-12-06 02:08 UTC · juego · Llegó la ropa (todavía no está en la tienda) cargado: remera washed s 3, remera washed m 7, remera washed l 7, remera washed xl 3, remera beige s 3, remera beige m 7, remera beige l 7, remera beige xl 3, bermuda baggy ne
 - 2026-12-01 15:38 UTC · juego · Venta: 1 × Shaker (shaker claro) por $11.900 · Gustavo De La Vega
 - 2026-11-30 23:05 UTC · tienda web · Venta: 1 × Pack Pledge (gorra + medias) (gorra negra, medias negras grande) por $32.900 · Mercado Pago 191463724275 · Julieta Lozano
 - 2026-11-30 17:37 UTC · tienda web · Venta: 1 × Gorra (gorra beige) por $27.900 · Mercado Pago 192509574490 · Martin Norris
@@ -36,4 +61,3 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 - 2026-11-04 23:12 UTC · juego · Llegaron 1 medias (par): ahora hay 2
 - 2026-11-04 23:12 UTC · juego · Llegaron 1 medias (par): ahora hay 1
 - 2026-11-04 22:56 UTC · juego · Llegaron 2 shaker claro: ahora hay 12
-- 2026-11-04 22:56 UTC · juego · Llegaron 2 shaker negro: ahora hay 12
