@@ -69,13 +69,13 @@
     <section class="catalog" id="productos" aria-labelledby="productos-title" tabindex="-1">
       <div class="mk mk--tl" aria-hidden="true"></div><div class="mk mk--tr" aria-hidden="true"></div>
       <div class="mk mk--bl" aria-hidden="true"></div><div class="mk mk--br" aria-hidden="true"></div>
-      <div class="section-label" aria-hidden="true">DROP 00</div>
+      <div class="section-label" aria-hidden="true">DROP 01 · DROP 00</div>
       <div class="drop-head">
         <div class="drop-head__titulo">
           <p class="kicker">Ya disponible</p>
           <h2 class="title-large" id="productos-title">Los productos</h2>
         </div>
-        <p class="drop-head__sub etiqueta-vertical">Gorras · Medias · Shakers</p>
+        <p class="drop-head__sub etiqueta-vertical">Drop 01 · Drop 00</p>
       </div>
       <ul class="prods" id="prods"></ul>
     </section>
@@ -88,7 +88,10 @@
         <h2 class="title-large tienda__titulo-grande" id="tienda-title">Tienda</h2>
         <p class="tienda__sub">Drop 01. Elegí, pagá con Mercado Pago y retirás o te lo enviamos.</p>
       </div>
-      <ul class="tienda__lista" id="tienda-lista"></ul>
+      <h3 class="tienda__seccion" id="tienda-prendas-titulo">Prendas y accesorios</h3>
+      <ul class="tienda__lista" id="tienda-lista" aria-labelledby="tienda-prendas-titulo"></ul>
+      <h3 class="tienda__seccion" id="tienda-packs-titulo" hidden>Packs</h3>
+      <ul class="tienda__lista" id="tienda-packs" aria-labelledby="tienda-packs-titulo" hidden></ul>
       <div class="tienda__barra" id="tienda-barra" hidden>
         <p class="tienda__barra-resumen" id="tienda-barra-resumen" aria-live="polite"></p>
         <button type="button" class="hero-btn tienda__barra-btn" id="tienda-abrir">Ver pedido</button>
