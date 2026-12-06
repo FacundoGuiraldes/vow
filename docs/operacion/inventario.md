@@ -6,7 +6,7 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 
 | Producto | Cantidad |
 | --- | --- |
-| Gorra negra | 8 |
+| Gorra negra | 7 |
 | Gorra beige | 8 |
 | Shaker negro | 10 |
 | Shaker claro | 9 |
@@ -19,7 +19,7 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 | Remera washed S | 3 |
 | Remera washed M | 7 |
 | Remera washed L | 7 |
-| Remera washed XL | 3 |
+| Remera washed XL | 2 |
 | Remera beige S | 3 |
 | Remera beige M | 7 |
 | Remera beige L | 7 |
@@ -43,6 +43,7 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 
 ## Ventas
 
+- 2026-12-06 · 1 × Gorra (gorra-negra) + 1 × Remera over (remera-washed-xl) · $57.800 · Mercado Pago 193731612426 · Martin Norris
 - 2026-12-01 · 1 × Shaker (shaker-claro) · $11.900 · Gustavo De La Vega
 - 2026-11-30 · 1 × Pack Pledge (gorra + medias) (gorra-negra, medias-negro-grande) · $32.900 · Mercado Pago 191463724275 · Julieta Lozano
 - 2026-11-30 · 1 × Gorra (gorra-beige) · $27.900 · Mercado Pago 192509574490 · Martin Norris
@@ -51,6 +52,7 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 
 ## Últimos movimientos
 
+- 2026-12-06 18:12 UTC · tienda web · Venta: 1 × Gorra (gorra negra) + 1 × Remera over (remera washed xl) por $57.800 · Mercado Pago 193731612426 · Martin Norris
 - 2026-12-06 02:08 UTC · juego · Llegó la ropa (todavía no está en la tienda) cargado: remera washed s 3, remera washed m 7, remera washed l 7, remera washed xl 3, remera beige s 3, remera beige m 7, remera beige l 7, remera beige xl 3, bermuda baggy ne
 - 2026-12-01 15:38 UTC · juego · Venta: 1 × Shaker (shaker claro) por $11.900 · Gustavo De La Vega
 - 2026-11-30 23:05 UTC · tienda web · Venta: 1 × Pack Pledge (gorra + medias) (gorra negra, medias negras grande) por $32.900 · Mercado Pago 191463724275 · Julieta Lozano
@@ -60,4 +62,3 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 - 2026-11-04 23:23 UTC · tienda web · Venta: 1 × Medias (par) por $9.900 · Mercado Pago 187816409748 · 3802704732
 - 2026-11-04 23:12 UTC · juego · Llegaron 1 medias (par): ahora hay 2
 - 2026-11-04 23:12 UTC · juego · Llegaron 1 medias (par): ahora hay 1
-- 2026-11-04 22:56 UTC · juego · Llegaron 2 shaker claro: ahora hay 12
