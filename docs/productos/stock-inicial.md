@@ -107,7 +107,7 @@ Costos por unidad: gorra $15.325, medias $2.708, shaker $6.270. Precios pensados
 
 ## Drop 01: la ropa que llegó en diciembre de 2026
 
-**Estado:** llegó el 4/12/2026. Se anuncia el lunes 7 o martes 8/12. **Todavía no está en la tienda**: el stock está cargado en el Almacén (`src/programacion/stock-inicial.js`, marca `stock_ropa_dic2026_v1`). Ya está en `CATALOGO` con sus precios, pero la tienda web la ofrece solo con `VENTA_ROPA=1`; falta cargar las fotos.
+**Estado:** llegó el 4/12/2026. Se anuncia el lunes 7 o martes 8/12. **Todavía no está en la tienda**: el stock está cargado en el Almacén (`src/programacion/stock-inicial.js`, marca `stock_ropa_dic2026_v1`). Ya está en `CATALOGO` con sus precios, pero la tienda web la ofrece solo con `VENTA_ROPA=1`; las fotos ya están cargadas.
 
 Costo total: **$1.946.000** (cada costo es por unidad, ya con todo incluido).
 
@@ -139,7 +139,7 @@ Referencias de mercado (precio minorista de lista, relevado el 4/12/2026 en tien
 
 Sueltos: remera over $24.900 (washed $29.900), bermuda baggy $44.900, musculosa $24.900. Los nombres de los packs son una propuesta.
 
-**Cómo se abre la venta de la ropa:** la tienda web la ofrece solo con la variable `VENTA_ROPA=1` en el servidor (además de `VENTA_ABIERTA=1`). Sin ella, ni la ropa ni sus packs aparecen y el servidor rechaza esos pedidos. Falta cargar las fotos de la ropa en `web/src/fotos.js`; mientras tanto la tarjeta dice "Foto próximamente". La Caja del juego todavía no vende ropa: por ahora se registra por el bot.
+**Cómo se abre la venta de la ropa:** la tienda web la ofrece solo con la variable `VENTA_ROPA=1` en el servidor (además de `VENTA_ABIERTA=1`). Sin ella, ni la ropa ni sus packs aparecen y el servidor rechaza esos pedidos. Las fotos de la ropa ya están cargadas en `web/src/fotos.js` (la bermuda crema usa las fotos "bermuda-blanca"). La Caja del juego todavía no vende ropa: por ahora se registra por el bot.
 
 En el sistema cada talle es un producto distinto (por ejemplo `remera-washed-m`, `bermuda-gris-topo-xl`).
 

@@ -2,11 +2,23 @@
 const base = '/img/productos/';
 const f = (nombre) => `${base}${nombre}.webp`;
 
-// La ropa (remera, bermuda, musculosa) suma sus fotos acá, por color, cuando estén: { remera: { washed: [f('remera-washed-1')] } }
+// Fotos reales de los productos (Drop 00 y Drop 01). La bermuda crema usa las fotos "bermuda-blanca".
 export const FOTOS = {
   gorra: {
-    negra: [f('gorra-negra-frente'), f('gorra-negra-atras')],
-    beige: [f('gorra-beige-frente'), f('gorra-beige-atras')]
+    negra: [f('gorra-negra-frente'), f('gorra-negra-atras'), f('gorra-negra-dada-vuelta')],
+    beige: [f('gorra-beige-frente'), f('gorra-beige-atras'), f('gorra-beige-dada-vuelta')]
+  },
+  remera: {
+    washed: [f('remera-negra-washed-frente'), f('remera-negra-washed-lateral'), f('remera-negra-washed-atras')],
+    beige: [f('remera-beige-frente'), f('remera-beige-lateral'), f('remera-beige-atras')]
+  },
+  bermuda: {
+    negra: [f('bermuda-negra-frente'), f('bermuda-negra-lateral'), f('bermuda-negra-atras')],
+    crema: [f('bermuda-blanca-frente'), f('bermuda-blanca-lateral'), f('bermuda-blanca-atras')]
+  },
+  musculosa: {
+    'gris-topo': [f('musculosa-gris-frente'), f('musculosa-gris-atras')],
+    negra: [f('musculosa-negra-frente'), f('musculosa-negra-atras')]
   },
   shaker: {
     negro: [f('shaker-negro-1'), f('shaker-negro-2')],
