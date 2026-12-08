@@ -84,6 +84,9 @@ export function validarEntrega(e) {
 }
 
 // cotizarEnvio({ cp, lineas }) → { costo, servicio }. Sin cotizador no se vende con envío: solo retiro.
+// Los packs llevan "Pack" al principio del nombre (Pack Bond, Pack Pledge...). Las medias por cantidad no son un pack.
+export const esPack = (nombre) => /^pack\b/i.test(String(nombre ?? ""));
+
 export async function crearPedido({ repo, mp, cuerpo, ventaRopa = false, cotizarEnvio = null, codigos = null, urlPublica, urlLanding, ahora = Date.now() }) {
   const comprador = validarComprador(cuerpo?.comprador);
   const entrega = validarEntrega(cuerpo?.entrega);
@@ -131,20 +134,25 @@ export async function crearPedido({ repo, mp, cuerpo, ventaRopa = false, cotizar
   // Código de descuento (opcional): se aparta para este pedido mientras se paga. El descuento es solo sobre los productos, no sobre el envío.
   const codigo = String(cuerpo?.codigo ?? "").trim();
   let porcentaje = 0;
+  let soloPacks = false;
   if (codigo) {
     if (!codigos) throw new ErrorPedido("Los códigos de descuento todavía no están disponibles.", 503);
     try {
-      ({ porcentaje } = await codigos.reservar(codigo, id));
+      ({ porcentaje, soloPacks } = await codigos.reservar(codigo, id));
+      if (soloPacks && !lineas.some((l) => esPack(l.nombre))) throw new ErrorCodigo("Ese código vale solo para los packs. Sumá un pack al pedido para usarlo.");
     } catch (error) {
+      await codigos.liberar(codigo, id).catch(() => {});
       await soltar();
       if (error instanceof ErrorCodigo) throw new ErrorPedido(error.message, error.estado);
       throw error;
     }
   }
-  const precioUnitario = (l) => Math.round(l.precio * (100 - porcentaje) / 100);
+  // Un código "solo packs" descuenta únicamente las líneas que son un pack
+  const descuentaA = (l) => porcentaje > 0 && (!soloPacks || esPack(l.nombre));
+  const precioUnitario = (l) => (descuentaA(l) ? Math.round(l.precio * (100 - porcentaje) / 100) : l.precio);
   const subtotal = lineas.reduce((a, l) => a + l.precio * l.cantidad, 0);
   const subtotalConDescuento = lineas.reduce((a, l) => a + precioUnitario(l) * l.cantidad, 0);
-  const items = lineas.map((l) => ({ title: porcentaje ? `${l.nombre} (${porcentaje}% off)` : l.nombre, quantity: l.cantidad, unit_price: precioUnitario(l) }));
+  const items = lineas.map((l) => ({ title: descuentaA(l) ? `${l.nombre} (${porcentaje}% off)` : l.nombre, quantity: l.cantidad, unit_price: precioUnitario(l) }));
   if (envio.costo > 0) items.push({ title: `Envío (${envio.servicio})`, quantity: 1, unit_price: envio.costo });
   let preferencia;
   try {

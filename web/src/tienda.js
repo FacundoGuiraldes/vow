@@ -3,7 +3,7 @@
 import { negocio } from './negocio.js';
 import { diapositivas } from './fotos.js';
 import { GRUPOS_ROPA, ajustarCarrito, maximoParaSumar } from './stock-carrito.js';
-import { MENSAJE_CONSULTA, descripcionOpciones, mensajePedido, precioConDescuento, totalProductos } from './pedido-whatsapp.js';
+import { MENSAJE_CONSULTA, descripcionOpciones, esPack, mensajePedido, precioDeLinea, totalProductos } from './pedido-whatsapp.js';
 
 const enlaceWhatsApp = mensaje => `https://wa.me/${negocio.whatsapp.numero}?text=${encodeURIComponent(mensaje)}`;
 const pesos = n => `$${n.toLocaleString('es-AR')}`;
@@ -72,6 +72,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   const opcionEnvio = document.getElementById('tienda-opcion-envio');
   const carrito = []; // { producto, nombre, precio, cantidad, gorra?, shaker? }
   let descuento = 0; // porcentaje del código aplicado (el servidor lo vuelve a calcular al pagar)
+  let soloPacks = false; // el código público vale solo para los packs
   const codigoBloque = document.getElementById('tienda-codigo-bloque');
   const codigoInput = document.getElementById('tienda-codigo');
   const codigoMsg = document.getElementById('tienda-codigo-msg');
@@ -118,7 +119,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
       carritoEl.append(el('p', { class: 'tienda__vacio' }, 'Todavía no sumaste nada.'));
       cerrarPanel();
     } else {
-      const total = totalProductos(carrito, descuento);
+      const total = totalProductos(carrito, descuento, soloPacks);
       const sinDescuento = totalProductos(carrito, 0);
       carritoEl.append(
         el('ul', { class: 'tienda__lineas' }, carrito.map((l, i) => {
@@ -132,9 +133,9 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
               el('button', { type: 'button', class: 'tienda__paso', 'aria-label': `Quitar una unidad de ${l.nombre}`, onclick: () => { if (l.cantidad > 1) l.cantidad -= 1; else carrito.splice(i, 1); dibujarCarrito(); } }, '−'),
               el('strong', { 'aria-label': `${l.cantidad} unidades` }, String(l.cantidad)),
               mas),
-            el('span', { class: 'tienda__linea-precio' }, pesos(precioConDescuento(l.precio, descuento) * l.cantidad)));
+            el('span', { class: 'tienda__linea-precio' }, pesos(precioDeLinea(l, descuento, soloPacks) * l.cantidad)));
         })),
-        ...(descuento ? [el('p', { class: 'tienda__total' }, el('span', {}, `Descuento VOW (${descuento}%)`), el('strong', {}, `− ${pesos(sinDescuento - total)}`))] : []),
+        ...(descuento ? [el('p', { class: 'tienda__total' }, el('span', {}, `Descuento VOW (${descuento}%${soloPacks ? ' en packs' : ''})`), el('strong', {}, `− ${pesos(sinDescuento - total)}`))] : []),
         el('p', { class: 'tienda__total' }, el('span', {}, 'Total productos'), el('strong', {}, pesos(total))),
         el('p', { class: 'tienda__nota' }, 'El envío, si lo elegís, se suma al pagar.')
       );
@@ -144,7 +145,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     const unidades = carrito.reduce((a, l) => a + l.cantidad, 0);
     barra.hidden = carrito.length === 0 || panel.open;
     document.body.classList.toggle('tienda-con-barra', !barra.hidden);
-    barraResumen.textContent = unidades ? `${unidades} ${unidades === 1 ? 'producto' : 'productos'} · ${pesos(totalProductos(carrito, descuento))}` : '';
+    barraResumen.textContent = unidades ? `${unidades} ${unidades === 1 ? 'producto' : 'productos'} · ${pesos(totalProductos(carrito, descuento, soloPacks))}` : '';
     for (const refrescar of refrescadores) refrescar(); // lo que queda para sumar depende de lo que ya está en el pedido
   }
 
@@ -280,7 +281,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     } catch { /* sin stream queda el estado de cuando cargó la página; al pagar el servidor revalida */ }
   }
 
-  codigoInput.addEventListener('input', () => { descuento = 0; codigoMsg.textContent = ''; dibujarCarrito(); });
+  codigoInput.addEventListener('input', () => { descuento = 0; soloPacks = false; codigoMsg.textContent = ''; dibujarCarrito(); });
   document.getElementById('tienda-codigo-aplicar').addEventListener('click', async () => {
     const codigo = codigoInput.value.trim();
     if (!codigo) { codigoMsg.textContent = 'Escribí tu código.'; return; }
@@ -288,7 +289,8 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     try {
       const r = await pedirJson(`${apiUrl}/api/programacion/ventas/codigo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo }) });
       descuento = r.ok ? Number(r.datos.porcentaje) || 0 : 0;
-      codigoMsg.textContent = r.ok ? `Listo: ${descuento}% de descuento en los productos.` : (r.datos.error || 'No pudimos revisar el código.');
+      soloPacks = r.ok && Boolean(r.datos.soloPacks);
+      codigoMsg.textContent = r.ok ? (soloPacks && !carrito.some((l) => esPack(l.nombre)) ? `Este código da ${descuento}% en los packs. Sumá un pack al pedido para usarlo.` : `Listo: ${descuento}% de descuento ${soloPacks ? 'en los packs' : 'en los productos'}.`) : (r.datos.error || 'No pudimos revisar el código.');
     } catch {
       codigoMsg.textContent = 'No pudimos conectar. Probá de nuevo.';
     }
@@ -321,7 +323,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   // El stock y el precio de un pedido por WhatsApp los confirmamos por chat antes de cobrar.
   document.getElementById('wa-flotante')?.addEventListener('click', (e) => {
     e.currentTarget.href = enlaceWhatsApp(carrito.length
-      ? mensajePedido({ lineas: carrito, descuento, codigo: codigoInput.value.trim(), entrega: form.elements.entrega.value, nombre: form.elements.nombre.value })
+      ? mensajePedido({ lineas: carrito, descuento, soloPacks, codigo: codigoInput.value.trim(), entrega: form.elements.entrega.value, nombre: form.elements.nombre.value })
       : MENSAJE_CONSULTA);
   });
 

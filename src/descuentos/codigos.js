@@ -48,7 +48,7 @@ export function crearGestorCodigos({ repo, ahora = () => Date.now(), dropActual 
     // emails: lista de emails. Devuelve { email: { codigo: "VOW-XXXXXX", vence } }. Los que ya tenían código lo conservan (con su vencimiento).
     asegurarCodigos: ({ emails, porcentaje, venceEn }) => enCola(async () => {
       const estado = await leer(repo);
-      const porEmail = new Map(Object.entries(estado.codigos).filter(([, c]) => delDrop(c)).map(([cuerpo, c]) => [c.email, cuerpo]));
+      const porEmail = new Map(Object.entries(estado.codigos).filter(([, c]) => delDrop(c) && !c.publico).map(([cuerpo, c]) => [c.email, cuerpo]));
       const resultado = {};
       let cambio = false;
       for (const email of emails) {
@@ -65,6 +65,19 @@ export function crearGestorCodigos({ repo, ahora = () => Date.now(), dropActual 
       return resultado;
     }),
 
+    // Código público (el mismo para todos, con vencimiento): no se gasta al usarlo, solo cuenta cuántas veces se usó.
+    // Se puede volver a llamar con otro porcentaje o vencimiento: actualiza el código sin perder el conteo de usos.
+    asegurarPublico: ({ codigo, porcentaje, venceEn = null, soloPacks = false }) => enCola(async () => {
+      const cuerpo = normalizarCodigo(codigo);
+      if (cuerpo.length < 4 || cuerpo.length === 6) throw new ErrorCodigo("El código público tiene que tener 4 o más letras o números y no 6 (los códigos personales tienen 6).");
+      const estado = await leer(repo);
+      const previo = estado.codigos[cuerpo];
+      if (previo && !previo.publico) throw new ErrorCodigo("Ese código ya es personal de alguien de la lista de espera.");
+      estado.codigos[cuerpo] = { publico: true, drop: dropActual, porcentaje, soloPacks, vence: venceEn, usos: previo?.usos ?? 0, creado: previo?.creado ?? new Date(ahora()).toISOString() };
+      await guardar(repo, estado);
+      return { codigo: cuerpo, porcentaje, soloPacks, vence: venceEn };
+    }),
+
     marcarEnviado: (email, cuando = ahora()) => enCola(async () => {
       const estado = await leer(repo);
       const cuerpo = Object.keys(estado.codigos).find((k) => estado.codigos[k].email === email && delDrop(estado.codigos[k]));
@@ -76,7 +89,7 @@ export function crearGestorCodigos({ repo, ahora = () => Date.now(), dropActual 
     // Cuántos hay y en qué estado, sin mostrar los códigos
     resumen: async () => {
       const { codigos } = await leer(repo);
-      const lista = Object.values(codigos).filter(delDrop);
+      const lista = Object.values(codigos).filter((c) => delDrop(c) && !c.publico);
       return { total: lista.length, enviados: lista.filter((c) => c.enviado).length, usados: lista.filter((c) => c.usadoPor).length };
     },
 
@@ -91,7 +104,7 @@ export function crearGestorCodigos({ repo, ahora = () => Date.now(), dropActual 
       return new Set(Object.values(codigos).filter((c) => delDrop(c) && c.enviado).map((c) => c.email));
     },
 
-    // Devuelve { porcentaje } o lanza ErrorCodigo con un mensaje para mostrarle a quien compra
+    // Devuelve { porcentaje, soloPacks } o lanza ErrorCodigo con un mensaje para mostrarle a quien compra
     validar: async (codigo, { pedidoId = null } = {}) => {
       const cuerpo = normalizarCodigo(codigo);
       const { codigos } = await leer(repo);
@@ -102,17 +115,18 @@ export function crearGestorCodigos({ repo, ahora = () => Date.now(), dropActual 
       const cuerpo = normalizarCodigo(codigo);
       const estado = await leer(repo);
       const c = estado.codigos[cuerpo];
-      const { porcentaje } = revisar(c, ahora(), pedidoId, dropActual);
+      const { porcentaje, soloPacks } = revisar(c, ahora(), pedidoId, dropActual);
+      if (c.publico) return { porcentaje, soloPacks }; // el público no se aparta: lo pueden usar todos a la vez
       c.reservadoPor = pedidoId;
       c.reservadoHasta = new Date(ahora() + HORAS_RESERVA * 3600_000).toISOString();
       await guardar(repo, estado);
-      return { porcentaje };
+      return { porcentaje, soloPacks };
     }),
 
     liberar: (codigo, pedidoId) => enCola(async () => {
       const estado = await leer(repo);
       const c = estado.codigos[normalizarCodigo(codigo)];
-      if (c && c.reservadoPor === pedidoId && !c.usadoPor) {
+      if (c && !c.publico && c.reservadoPor === pedidoId && !c.usadoPor) {
         delete c.reservadoPor;
         delete c.reservadoHasta;
         await guardar(repo, estado);
@@ -122,6 +136,11 @@ export function crearGestorCodigos({ repo, ahora = () => Date.now(), dropActual 
     consumir: (codigo, pedidoId) => enCola(async () => {
       const estado = await leer(repo);
       const c = estado.codigos[normalizarCodigo(codigo)];
+      if (c?.publico) {
+        c.usos = (c.usos ?? 0) + 1;
+        await guardar(repo, estado);
+        return true;
+      }
       if (!c || c.usadoPor) return false;
       c.usadoPor = pedidoId;
       c.usadoEn = new Date(ahora()).toISOString();
@@ -136,8 +155,9 @@ export function crearGestorCodigos({ repo, ahora = () => Date.now(), dropActual 
 function revisar(c, ahoraMs, pedidoId, dropActual) {
   if (!c) throw new ErrorCodigo("Ese código no existe. Revisá que esté bien escrito.");
   if (dropDe(c) !== dropActual) throw new ErrorCodigo(`Ese código era para el Drop ${dropDe(c)} y ya no se puede usar.`);
-  if (c.usadoPor) throw new ErrorCodigo("Ese código ya se usó.");
   if (c.vence && Date.parse(c.vence) < ahoraMs) throw new ErrorCodigo("Ese código venció.");
+  if (c.publico) return { porcentaje: c.porcentaje, soloPacks: Boolean(c.soloPacks) };
+  if (c.usadoPor) throw new ErrorCodigo("Ese código ya se usó.");
   if (c.reservadoPor && c.reservadoPor !== pedidoId && Date.parse(c.reservadoHasta) > ahoraMs) throw new ErrorCodigo("Ese código se está usando en otro pedido. Probá de nuevo en un rato.", 409);
-  return { porcentaje: c.porcentaje };
+  return { porcentaje: c.porcentaje, soloPacks: false };
 }

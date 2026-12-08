@@ -47,6 +47,22 @@ export async function construirProgramacion({ pool, env = process.env, fetchFn =
   const dropValido = /^\d{2}$/.test(drop) && (drop === "00" || (corte !== null && !Number.isNaN(corte.getTime())));
   if (!dropValido) console.error("DROP_ACTUAL tiene que ser de dos cifras (00, 01...) y, desde el 01, hace falta LISTA_CORTE con la fecha de lanzamiento del Drop 00 (por ejemplo 2026-11-14T00:00:00-03:00): los códigos de la lista de espera quedan apagados.");
   const codigos = crearGestorCodigos({ repo, dropActual: dropValido ? drop : "00" });
+  // Código público de promoción (el mismo para todos, solo packs, con vencimiento): se prende con PROMO_CODIGO y se apaga sacándola.
+  // PROMO_PORCENTAJE (1 a 60, por defecto 15) y PROMO_VENCE (fecha con zona, por ejemplo 2026-12-14T23:59:59-03:00) son obligatorias junto con el código.
+  if (env.PROMO_CODIGO) {
+    const promoPorcentaje = Number(env.PROMO_PORCENTAJE || 15);
+    const promoVence = env.PROMO_VENCE ? new Date(env.PROMO_VENCE) : null;
+    if (!Number.isInteger(promoPorcentaje) || promoPorcentaje < 1 || promoPorcentaje > 60 || !promoVence || Number.isNaN(promoVence.getTime())) {
+      console.error("PROMO_CODIGO necesita PROMO_PORCENTAJE (entero de 1 a 60) y PROMO_VENCE (fecha válida con zona horaria): el código de promoción queda apagado.");
+    } else {
+      try {
+        const r = await codigos.asegurarPublico({ codigo: env.PROMO_CODIGO, porcentaje: promoPorcentaje, venceEn: promoVence.toISOString(), soloPacks: true });
+        console.log(`Código de promoción activo: ${r.porcentaje}% en packs hasta ${r.vence}.`);
+      } catch (error) {
+        console.error("No se pudo activar el código de promoción:", error.message);
+      }
+    }
+  }
   const soloAntesDelCorte = drop !== "00" && corte !== null && !Number.isNaN(corte.getTime());
   let descuentos = null;
   let consultaCodigo = null;

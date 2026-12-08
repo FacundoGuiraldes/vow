@@ -17,15 +17,21 @@ export function descripcionOpciones(l) {
 // Precio unitario con el descuento (porcentaje) aplicado, redondeado igual que el carrito
 export const precioConDescuento = (precio, descuento) => (descuento ? Math.round((precio * (100 - descuento)) / 100) : precio);
 
-export function totalProductos(lineas, descuento = 0) {
-  return lineas.reduce((a, l) => a + precioConDescuento(l.precio, descuento) * l.cantidad, 0);
+// Un pack lleva "Pack" al principio del nombre; las medias por cantidad no cuentan
+export const esPack = (nombre) => /^pack\b/i.test(String(nombre ?? ''));
+
+// Precio unitario de una línea: con "solo packs" el descuento solo toca los packs
+export const precioDeLinea = (l, descuento, soloPacks = false) => precioConDescuento(l.precio, !soloPacks || esPack(l.nombre) ? descuento : 0);
+
+export function totalProductos(lineas, descuento = 0, soloPacks = false) {
+  return lineas.reduce((a, l) => a + precioDeLinea(l, descuento, soloPacks) * l.cantidad, 0);
 }
 
-export function mensajePedido({ lineas, descuento = 0, codigo = '', entrega = 'retiro', nombre = '' }) {
+export function mensajePedido({ lineas, descuento = 0, soloPacks = false, codigo = '', entrega = 'retiro', nombre = '' }) {
   const filas = lineas.map((l) => `• ${l.cantidad} × ${l.nombre}${descripcionOpciones(l)}`);
-  const total = totalProductos(lineas, descuento);
+  const total = totalProductos(lineas, descuento, soloPacks);
   const textoTotal = descuento && codigo
-    ? `Total estimado: ${pesos(total)} (con el código ${codigo}, ${descuento}% de descuento)`
+    ? `Total estimado: ${pesos(total)} (con el código ${codigo}, ${descuento}% de descuento${soloPacks ? ' en los packs' : ''})`
     : `Total estimado: ${pesos(total)}`;
   const nombreLimpio = String(nombre ?? '').trim().slice(0, 80);
   return [
