@@ -258,3 +258,54 @@ describe("códigos por drop", () => {
     assert.doesNotMatch(armarMail({ codigo: "VOW-ABC234", porcentaje: 10, vence: null, urlLanding: "https://vow.test", contacto: "v@x.com" }).texto, /antes del lanzamiento/);
   });
 });
+
+describe("código público de promoción (solo packs)", () => {
+  const armarPromo = async () => {
+    const ctx = await armar();
+    await aplicarInventario(ctx.repo, { tipo: "entrada", sku: "medias-negro-grande", cantidad: 10 });
+    await aplicarInventario(ctx.repo, { tipo: "entrada", sku: "shaker-claro", cantidad: 10 });
+    await ctx.codigos.asegurarPublico({ codigo: "lanzamiento", porcentaje: 15, venceEn: "2026-12-14T23:59:59-03:00", soloPacks: true });
+    return ctx;
+  };
+  const keptMasShaker = [{ producto: "kept", cantidad: 1, medias: "negro", talle: "grande", shaker: "claro" }, { producto: "shaker", cantidad: 1, shaker: "negro" }];
+
+  test("lo usan muchas personas y descuenta solo el pack, no el shaker suelto", async () => {
+    const ctx = await armarPromo();
+    const ped = () => crearPedido({ repo: ctx.repo, mp: ctx.mp, codigos: ctx.codigos, ...base, cuerpo: { items: keptMasShaker, comprador: COMPRADOR, entrega: { tipo: "retiro" }, codigo: "LANZAMIENTO" } });
+    const a = await ped();
+    const b = await ped(); // el mismo código a la vez: no se aparta
+    assert.equal(a.descuento.porcentaje, 15);
+    assert.equal(a.importe, Math.round(17900 * 0.85) + 11900);
+    assert.equal(a.descuento.ahorro, 17900 - Math.round(17900 * 0.85));
+    assert.match(ctx.preferencias[0].items[0].title, /15% off/);
+    assert.doesNotMatch(ctx.preferencias[0].items[1].title, /off/);
+    assert.ok(b.link);
+    await confirmarPago({ repo: ctx.repo, codigos: ctx.codigos, pago: { id: 1, status: "approved", external_reference: a.id, transaction_amount: a.importe } });
+    assert.equal((await ctx.codigos.validar("lanzamiento")).porcentaje, 15); // sigue sirviendo después de un uso
+  });
+
+  test("sin un pack en el pedido se rechaza con un mensaje claro y no deja pedido apartado", async () => {
+    const ctx = await armarPromo();
+    await assert.rejects(pedir(ctx, { codigo: "LANZAMIENTO" }), (e) => e instanceof ErrorPedido && /solo para los packs/.test(e.message));
+  });
+
+  test("vence en la fecha puesta y no se mezcla con los códigos de la lista de espera", async () => {
+    const ctx = await armarPromo();
+    reloj = Date.parse("2026-12-15T12:00:00-03:00");
+    await assert.rejects(ctx.codigos.validar("LANZAMIENTO"), /venció/);
+    reloj = Date.parse("2026-11-01T12:00:00Z");
+    assert.equal((await ctx.codigos.validar("lanzamiento")).soloPacks, true);
+    const { "a@x.com": { codigo } } = await ctx.codigos.asegurarCodigos({ emails: ["a@x.com"], porcentaje: 10, venceEn: null });
+    assert.equal((await ctx.codigos.validar(codigo)).soloPacks, false); // el personal sigue valiendo en todo
+    assert.deepEqual(await ctx.codigos.resumen(), { total: 1, enviados: 0, usados: 0 }); // el público no cuenta como persona de la lista
+    await assert.rejects(ctx.codigos.asegurarPublico({ codigo, porcentaje: 15 }), /personal|4 o más/);
+    await assert.rejects(ctx.codigos.asegurarPublico({ codigo: "ABC", porcentaje: 15 }), /4 o más/);
+  });
+
+  test("un pedido admite un solo código: no se combina con el de la lista de espera", async () => {
+    const ctx = await armarPromo();
+    const { "a@x.com": { codigo } } = await ctx.codigos.asegurarCodigos({ emails: ["a@x.com"], porcentaje: 10, venceEn: null });
+    const r = await crearPedido({ repo: ctx.repo, mp: ctx.mp, codigos: ctx.codigos, ...base, cuerpo: { items: keptMasShaker, comprador: COMPRADOR, entrega: { tipo: "retiro" }, codigo: `${codigo} LANZAMIENTO` } }).catch((e) => e);
+    assert.ok(r instanceof ErrorPedido); // dos códigos juntos no existen como código
+  });
+});

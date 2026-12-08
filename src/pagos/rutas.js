@@ -73,8 +73,8 @@ export function crearRutasVentas({ repo, mp, secretoWebhook, ventaAbierta = fals
   router.post("/codigo", limiteCodigos, async (req, res, siguiente) => {
     try {
       if (!ventaAbierta || !codigos) return res.status(503).json({ error: "Los códigos de descuento todavía no están disponibles." });
-      const { porcentaje } = await codigos.validar(req.body?.codigo);
-      return res.json({ ok: true, porcentaje });
+      const { porcentaje, soloPacks } = await codigos.validar(req.body?.codigo);
+      return res.json({ ok: true, porcentaje, soloPacks });
     } catch (error) {
       if (error instanceof ErrorCodigo) return res.status(error.estado).json({ error: error.message });
       return siguiente(error);
