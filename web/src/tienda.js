@@ -34,9 +34,9 @@ function el(tag, props = {}, ...hijos) {
   return nodo;
 }
 
-async function pedirJson(url, opciones = {}) {
+async function pedirJson(url, opciones = {}, tiempoMs = REQUEST_TIMEOUT_MS) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), tiempoMs);
   try {
     const res = await fetch(url, { ...opciones, signal: controller.signal });
     const datos = await res.json().catch(() => ({}));
@@ -46,19 +46,50 @@ async function pedirJson(url, opciones = {}) {
   }
 }
 
+// La API gratuita de Render tarda cerca de un minuto en despertar: se espera con un cargador a la vista y se reintenta.
+const INTENTOS_ESTADO = 4;
+const ESPERA_ESTADO_MS = 20000;
+
+// Devuelve el estado de la venta, o null si la venta está cerrada o la API no respondió.
+// `alCargar(texto)` pinta el mensaje del cargador; `alTerminar(fallo)` lo apaga.
+async function consultarEstado(apiUrl, { alCargar, alTerminar }) {
+  alCargar('Cargando la tienda…');
+  const aviso = setTimeout(() => alCargar('Está tardando un poco. Seguimos.'), 6000);
+  try {
+    for (let intento = 0; intento < INTENTOS_ESTADO; intento++) {
+      try {
+        const r = await pedirJson(`${apiUrl}/api/programacion/ventas/estado`, {}, ESPERA_ESTADO_MS);
+        if (r.ok) { alTerminar(false); return r.datos.abierta ? r.datos : null; } // respondió: abierta o cerrada
+      } catch { /* sin respuesta todavía: se reintenta */ }
+    }
+  } finally {
+    clearTimeout(aviso);
+  }
+  alTerminar(true);
+  return null;
+}
+
 export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   const seccion = document.getElementById('tienda');
   if (!seccion) return;
   mostrarResultadoDePago();
 
-  let estado;
-  try {
-    const r = await pedirJson(`${apiUrl}/api/programacion/ventas/estado`);
-    if (!r.ok || !r.datos.abierta) return; // venta cerrada o API caída: la sección sigue oculta
-    estado = r.datos;
-  } catch {
-    return;
-  }
+  const carga = document.getElementById('hero-carga');
+  const cargaTexto = document.getElementById('hero-carga-texto');
+  const cargaReintentar = document.getElementById('hero-carga-reintentar');
+  const cargador = {
+    alCargar: (texto) => { cargaTexto.textContent = texto; cargaReintentar.hidden = true; carga.hidden = false; carga.classList.remove('hero-carga--fallo'); },
+    alTerminar: (fallo) => {
+      if (!fallo) { carga.hidden = true; return; }
+      cargaTexto.textContent = 'No pudimos cargar la tienda.';
+      cargaReintentar.hidden = false;
+      carga.classList.add('hero-carga--fallo');
+    },
+  };
+  cargaReintentar.onclick = () => iniciarTienda(apiUrl, alAbrir);
+
+  const estado = await consultarEstado(apiUrl, cargador);
+  if (!estado) return; // venta cerrada o API caída: la sección sigue oculta
 
   const lista = document.getElementById('tienda-lista');
   const listaPacks = document.getElementById('tienda-packs');
