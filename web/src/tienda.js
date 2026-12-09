@@ -91,12 +91,24 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   const barra = document.getElementById('tienda-barra');
   const barraResumen = document.getElementById('tienda-barra-resumen');
   const panel = document.getElementById('tienda-panel');
-  const abrirPanel = () => { if (carrito.length && !panel.open) panel.showModal(); };
+  // Con el pedido vacío la barra también se ve (mientras la tienda está en pantalla), para que se encuentre dónde queda el pedido
+  let tiendaEnPantalla = false;
+  const abrirPanel = () => {
+    if (!carrito.length) { // vacío: lleva a las prendas en vez de abrir un panel sin nada
+      const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('tienda-lista')?.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+      return;
+    }
+    if (!panel.open) panel.showModal();
+  };
   const cerrarPanel = () => { if (panel.open) panel.close(); };
   document.getElementById('tienda-abrir').addEventListener('click', abrirPanel);
   document.getElementById('tienda-cerrar').addEventListener('click', cerrarPanel);
   panel.addEventListener('click', e => { if (e.target === panel) cerrarPanel(); }); // tocar afuera cierra
   panel.addEventListener('close', () => dibujarCarrito());
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { tiendaEnPantalla = e.isIntersecting; dibujarCarrito(); }, { threshold: 0.05 }).observe(document.getElementById('tienda'));
+  }
 
   const eleccion = {}; // `${producto}:${grupo}` -> lo que la persona eligió (se conserva aunque cambie el stock)
   const hayColor = (grupo, color) => (tallesDe(grupo) ? Object.values(estado.colores[grupo]?.[color] ?? {}).some(Boolean) : Boolean(estado.colores[grupo]?.[color]));
@@ -143,9 +155,11 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
     botonPagar.disabled = carrito.length === 0;
     // Barra fija con el resumen: solo con algo en el pedido y con el panel cerrado
     const unidades = carrito.reduce((a, l) => a + l.cantidad, 0);
-    barra.hidden = carrito.length === 0 || panel.open;
+    barra.hidden = panel.open || (carrito.length === 0 && !tiendaEnPantalla);
+    barra.classList.toggle('tienda__barra--vacia', carrito.length === 0);
+    document.getElementById('tienda-abrir').textContent = carrito.length ? 'Ver pedido' : 'Ver prendas';
     document.body.classList.toggle('tienda-con-barra', !barra.hidden);
-    barraResumen.textContent = unidades ? `${unidades} ${unidades === 1 ? 'producto' : 'productos'} · ${pesos(totalProductos(carrito, descuento, soloPacks))}` : '';
+    barraResumen.textContent = unidades ? `${unidades} ${unidades === 1 ? 'producto' : 'productos'} · ${pesos(totalProductos(carrito, descuento, soloPacks))}` : 'Pedido vacío. Tocá Agregar en una prenda.';
     for (const refrescar of refrescadores) refrescar(); // lo que queda para sumar depende de lo que ya está en el pedido
   }
 

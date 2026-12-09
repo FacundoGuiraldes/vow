@@ -681,6 +681,9 @@ footer p { color: rgba(236,232,225,0.8); }
 .tienda__barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 650; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: #7A1F24; border-top: 3px solid #ECE8E1; box-shadow: 0 -10px 30px rgba(0,0,0,0.5); }
 @media (min-width: 1024px) { .tienda__barra { left: auto; right: 24px; bottom: 24px; width: 440px; border: 3px solid #ECE8E1; } }
 .tienda__barra[hidden] { display: none; }
+.tienda__barra--vacia { background: #0A0A0A; }
+.tienda__barra--vacia .tienda__barra-resumen { font-size: 0.8rem; text-transform: none; letter-spacing: 0; font-weight: 400; max-width: 28ch; line-height: 1.4; }
+.tienda__barra--vacia .tienda__barra-btn { white-space: nowrap; }
 .tienda__barra-resumen { margin: 0; font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; color: #ECE8E1; text-transform: uppercase; letter-spacing: 0.04em; }
 .tienda__barra-btn { cursor: pointer; justify-content: center; min-height: 48px; padding: 0 24px; background: #ECE8E1 !important; color: #0A0A0A !important; border: 0; }
 body.tienda-con-barra .wa-flotante { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
