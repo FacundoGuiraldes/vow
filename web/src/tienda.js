@@ -94,7 +94,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   const lista = document.getElementById('tienda-lista');
   const listaPacks = document.getElementById('tienda-packs');
   const tituloPacks = document.getElementById('tienda-packs-titulo');
-  const esPack = (p) => /^pack\b/i.test(p.nombre) || /\bx\d+$/i.test(p.nombre); // los packs y las medias por cantidad van en su propia sección
+  const esDeSeccionPacks = (p) => /^pack\b/i.test(p.nombre) || /\bx\d+$/i.test(p.nombre); // los packs y las medias por cantidad van en su propia sección
   const carritoEl = document.getElementById('tienda-carrito');
   const form = document.getElementById('tienda-form');
   const mensaje = document.getElementById('tienda-msg');
@@ -294,7 +294,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
         enPedidoEl.textContent = n ? `En tu pedido: ${n}` : '';
       }
       refrescadores.push(refrescar);
-      (esPack(p) ? listaPacks : lista).append(el('li', { class: 'tienda__producto' },
+      (esDeSeccionPacks(p) ? listaPacks : lista).append(el('li', { class: 'tienda__producto' },
         galeria.nodo,
         el('div', { class: 'tienda__info' },
           el('h3', {}, p.nombre),
