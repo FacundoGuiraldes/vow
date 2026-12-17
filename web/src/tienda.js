@@ -11,7 +11,7 @@ const COLORES = { gorra: ['negra', 'beige'], shaker: ['negro', 'claro'], medias:
 const TALLES = { grande: 'Grande (37 al 40)', super: 'Súper (41 al 44)' };
 // Envío gratis a Vicente López: por código postal (mismos que en src/pagos/envio.js)
 const CP_ENVIO_GRATIS = ['1636', '1638', '1602', '1604', '1637', '1605', '1603', '1606', '1607'];
-const ZONAS_ENVIO_GRATIS = 'Olivos, Vicente López, Florida, Florida Oeste, La Lucila, Munro, Villa Martelli, Carapachay y Villa Adelina';
+const ZONAS_ENVIO_GRATIS = 'todo Vicente López (Olivos, Vicente López, Florida, Florida Oeste, La Lucila, Munro, Villa Martelli, Carapachay y Villa Adelina)';
 const esEnvioGratis = (cp) => CP_ENVIO_GRATIS.includes(/\d{4}/.exec(String(cp ?? ''))?.[0] ?? '');
 const TALLES_ROPA = ['m', 'l', 'xl', 'xxl']; // talles reales (grilla del proveedor); no hay S
 const ETIQUETAS = { gorra: 'la gorra', shaker: 'el shaker', medias: 'las medias', remera: 'la remera', bermuda: 'la bermuda', musculosa: 'la musculosa' };
@@ -122,7 +122,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
   document.getElementById('tienda-envio-nota').textContent = `Envío gratis en ${ZONAS_ENVIO_GRATIS}.`;
   const notaCp = document.getElementById('tienda-envio-cp-nota');
   form.elements.cp.addEventListener('input', () => {
-    notaCp.textContent = esEnvioGratis(form.elements.cp.value) ? 'Tu envío es gratis.' : '';
+    notaCp.textContent = esEnvioGratis(form.elements.cp.value) ? 'Tu envío es gratis. Coordinamos el día y la hora por WhatsApp.' : '';
   });
   if (estado.codigos) codigoBloque.hidden = false;
   const consulta = document.getElementById('tienda-consulta');

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import express from "express";
 import { firmaValida } from "./mercadopago.js";
-import { confirmarPago, crearPedido, ErrorPedido, marcarDespachado, pedidosParaEnviar, RESERVA_MS, stockDisponible } from "./pedidos.js";
+import { armarMailComprador, confirmarPago, crearPedido, ErrorPedido, marcarDespachado, pedidosParaEnviar, RESERVA_MS, stockDisponible } from "./pedidos.js";
 import { alCambiarElStock } from "../programacion/stock-eventos.js";
 import { crearRutasVentas } from "./rutas.js";
 import { aplicarInventario, leerInventario } from "../programacion/inventario.js";
@@ -359,5 +359,20 @@ describe("envío gratis a Vicente López", () => {
     assert.equal(r.envio.costo, 0);
     assert.equal(r.importe, 11900);
     assert.ok(!preferencias[0].items.some((i) => /Envío/.test(i.title)));
+  });
+});
+
+describe("mail de confirmación con entrega en mano", () => {
+  const pedidoBase = { comprador: COMPRADOR, importe: 11900, lineas: [{ producto: "shaker", cantidad: 1, shaker: "negro", nombre: "Shaker" }], envio: { costo: 0, servicio: "Envío gratis Vicente López" } };
+  test("en Vicente López dice que se coordina la entrega y no habla de seguimiento", () => {
+    const m = armarMailComprador("abcd1234efgh", { ...pedidoBase, entrega: { tipo: "envio", cp: "B1636", calle: "Calle", numero: "1", localidad: "Olivos", provincia: "Buenos Aires" } });
+    assert.match(m.texto, /Te lo llevamos nosotros/);
+    assert.match(m.texto, /según tu disponibilidad/);
+    assert.doesNotMatch(m.texto, /seguimiento/);
+    assert.doesNotMatch(m.html, /seguimiento/);
+  });
+  test("fuera de la zona sigue con el código de seguimiento", () => {
+    const m = armarMailComprador("abcd1234efgh", { ...pedidoBase, entrega: { tipo: "envio", cp: "1425", calle: "Salguero", numero: "100", localidad: "CABA", provincia: "Buenos Aires" } });
+    assert.match(m.texto, /código de seguimiento/);
   });
 });
