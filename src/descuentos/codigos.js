@@ -86,6 +86,34 @@ export function crearGestorCodigos({ repo, ahora = () => Date.now(), dropActual 
       await guardar(repo, estado);
     }),
 
+    // Recordatorio: renueva el vencimiento de los códigos sin usar de los emails pedidos y los marca como recordados.
+    // Los usados no se tocan. Devuelve { email: { codigo, vence } } solo de los que se renovaron.
+    renovar: ({ emails, venceEn }) => enCola(async () => {
+      const estado = await leer(repo);
+      const pedidos = new Set(emails);
+      const resultado = {};
+      for (const [cuerpo, c] of Object.entries(estado.codigos)) {
+        if (!delDrop(c) || c.usadoPor || !pedidos.has(c.email)) continue;
+        c.vence = venceEn;
+        c.renovado = new Date(ahora()).toISOString();
+        resultado[c.email] = { codigo: formatoCodigo(cuerpo), vence: venceEn };
+      }
+      if (Object.keys(resultado).length) await guardar(repo, estado);
+      return resultado;
+    }),
+
+    marcarRecordado: (email, cuando = ahora()) => enCola(async () => {
+      const estado = await leer(repo);
+      const cuerpo = Object.keys(estado.codigos).find((k) => estado.codigos[k].email === email && delDrop(estado.codigos[k]));
+      if (!cuerpo) return;
+      estado.codigos[cuerpo].recordado = new Date(cuando).toISOString();
+      await guardar(repo, estado);
+    }),
+
+    // Emails con código ya usado, y emails ya recordados (para no repetir el recordatorio)
+    emailsUsados: async () => new Set(Object.values((await leer(repo)).codigos).filter((c) => delDrop(c) && c.usadoPor).map((c) => c.email)),
+    emailsRecordados: async () => new Set(Object.values((await leer(repo)).codigos).filter((c) => delDrop(c) && c.recordado).map((c) => c.email)),
+
     // Cuántos hay y en qué estado, sin mostrar los códigos
     resumen: async () => {
       const { codigos } = await leer(repo);

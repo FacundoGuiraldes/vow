@@ -143,7 +143,9 @@ export function crearServicio({ repo, llm = null, ahora = () => ahoraArgentina()
         if (argumentos.accion === "ver") return await descuentos.estado();
         if (argumentos.accion === "prueba") return { ok: true, ...(await descuentos.prueba(String(argumentos.destino ?? "").trim().toLowerCase())) };
         if (argumentos.accion === "enviar") return { ok: true, ...(await descuentos.enviar({ esperados: argumentos.esperados })) };
-        return { error: "La acción tiene que ser ver, prueba o enviar." };
+        if (argumentos.accion === "prueba_recordatorio") return { ok: true, ...(await descuentos.pruebaRecordatorio(String(argumentos.destino ?? "").trim().toLowerCase())) };
+        if (argumentos.accion === "recordar") return { ok: true, ...(await descuentos.recordar({ esperados: argumentos.esperados })) };
+        return { error: "La acción tiene que ser ver, prueba, enviar, prueba_recordatorio o recordar." };
       } catch (error) {
         return { error: `No se pudo: ${String(error.message).slice(0, 200)}` };
       }

@@ -11,12 +11,52 @@ export function crearEnvioDescuentos({ codigos, listarEmails, correo, porcentaje
     return { anotados: emails.length, pendientes: emails.filter((e) => !enviados.has(e)) };
   };
 
+  // Recordatorio: a quien ya tiene código, no lo usó y todavía no fue recordado
+  const porRecordar = async () => {
+    const [emails, usados, recordados] = await Promise.all([listarEmails(), codigos.emailsUsados(), codigos.emailsRecordados()]);
+    return emails.filter((e) => !usados.has(e) && !recordados.has(e));
+  };
+
   return {
     porcentaje,
     async estado() {
       const { anotados, pendientes: faltan } = await pendientes();
       const r = await codigos.resumen();
-      return { anotados, pendientes: faltan.length, enviados: r.enviados, usados: r.usados, porcentaje, dias };
+      return { anotados, pendientes: faltan.length, enviados: r.enviados, usados: r.usados, porRecordar: (await porRecordar()).length, porcentaje, dias };
+    },
+
+    // Manda el recordatorio de ejemplo a una sola casilla, con un código de muestra que NO sirve para comprar
+    async pruebaRecordatorio(destino) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino ?? "")) throw new Error("Ese mail de destino no es válido.");
+      const venceEn = new Date(ahora() + dias * 86_400_000).toISOString();
+      const mail = armarMail({ codigo: "VOW-EJEMPL", drop: codigos.dropActual, porcentaje, vence: venceEn, urlLanding, contacto: correo.contacto, prueba: true, recordatorio: true });
+      await correo.enviar({ para: destino, ...mail });
+      return { enviadoA: destino };
+    },
+
+    // Renueva el vencimiento del código de cada persona (a hoy + dias) y se lo recuerda por mail. Quien ya usó su código queda afuera.
+    // Quien no tenga código todavía no recibe nada: para eso está enviar.
+    async recordar({ esperados }) {
+      const faltan = await porRecordar();
+      if (!Number.isInteger(esperados) || esperados !== faltan.length) throw new Error(`Hay ${faltan.length} personas por recordar y se pidió enviar a ${esperados}. Revisá el estado y confirmá la cantidad.`);
+      const tanda = faltan.slice(0, MAX_POR_TANDA);
+      const venceEn = new Date(ahora() + dias * 86_400_000).toISOString();
+      const mapa = await codigos.renovar({ emails: tanda, venceEn });
+      const fallidos = [];
+      let enviados = 0;
+      let sinCodigo = 0;
+      for (const email of tanda) {
+        if (!mapa[email]) { sinCodigo += 1; continue; }
+        try {
+          await correo.enviar({ para: email, ...armarMail({ codigo: mapa[email].codigo, drop: codigos.dropActual, porcentaje, vence: mapa[email].vence, urlLanding, contacto: correo.contacto, recordatorio: true }) });
+          await codigos.marcarRecordado(email);
+          enviados += 1;
+        } catch (error) {
+          fallidos.push({ email, motivo: String(error.message).slice(0, 120) });
+        }
+        await dormir(pausaMs);
+      }
+      return { enviados, fallidos, sinCodigo, quedan: faltan.length - enviados - sinCodigo, vencen: venceEn };
     },
 
     // Manda el mail de ejemplo a una sola casilla, con un código de muestra que NO sirve para comprar
