@@ -16,30 +16,30 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 | Medias hueso Súper | 18 |
 | Medias beige Grande | 17 |
 | Medias beige Súper | 18 |
-| Remera washed S | 3 |
-| Remera washed M | 7 |
-| Remera washed L | 6 |
-| Remera washed XL | 2 |
-| Remera beige S | 3 |
-| Remera beige M | 7 |
-| Remera beige L | 6 |
-| Remera beige XL | 3 |
-| Bermuda baggy negra S | 3 |
-| Bermuda baggy negra M | 7 |
+| Remera washed M | 3 |
+| Remera washed L | 7 |
+| Remera washed XL | 6 |
+| Remera washed XXL | 2 |
+| Remera beige M | 3 |
+| Remera beige L | 7 |
+| Remera beige XL | 6 |
+| Remera beige XXL | 3 |
+| Bermuda baggy negra M | 3 |
 | Bermuda baggy negra L | 7 |
-| Bermuda baggy negra XL | 3 |
-| Bermuda baggy crema S | 3 |
-| Bermuda baggy crema M | 7 |
+| Bermuda baggy negra XL | 7 |
+| Bermuda baggy negra XXL | 3 |
+| Bermuda baggy crema M | 3 |
 | Bermuda baggy crema L | 7 |
-| Bermuda baggy crema XL | 3 |
-| Musculosa gris topo S | 3 |
-| Musculosa gris topo M | 7 |
+| Bermuda baggy crema XL | 7 |
+| Bermuda baggy crema XXL | 3 |
+| Musculosa gris topo M | 3 |
 | Musculosa gris topo L | 7 |
-| Musculosa gris topo XL | 3 |
-| Musculosa negra S | 3 |
-| Musculosa negra M | 7 |
+| Musculosa gris topo XL | 7 |
+| Musculosa gris topo XXL | 3 |
+| Musculosa negra M | 3 |
 | Musculosa negra L | 7 |
-| Musculosa negra XL | 3 |
+| Musculosa negra XL | 7 |
+| Musculosa negra XXL | 3 |
 
 ## Ventas
 
@@ -53,6 +53,7 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 
 ## Últimos movimientos
 
+- 2026-12-17 12:12 UTC · juego · Talles de la ropa corregidos: lo que figuraba como S, M, L y XL es M, L, XL y XXL.
 - 2026-12-09 20:06 UTC · tienda web · Venta: 1 × Pack Sworn (remera + gorra) (remera beige l, gorra beige) + 1 × Remera over (remera washed l) por $77.800 · Mercado Pago 194312672020 · Tomás pogliaga
 - 2026-12-06 18:12 UTC · tienda web · Venta: 1 × Gorra (gorra negra) + 1 × Remera over (remera washed xl) por $57.800 · Mercado Pago 193731612426 · Martin Norris
 - 2026-12-06 02:08 UTC · juego · Llegó la ropa (todavía no está en la tienda) cargado: remera washed s 3, remera washed m 7, remera washed l 7, remera washed xl 3, remera beige s 3, remera beige m 7, remera beige l 7, remera beige xl 3, bermuda baggy ne
@@ -62,4 +63,3 @@ Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la ba
 - 2026-11-24 22:01 UTC · tienda web · Venta: 1 × Medias (par) (medias negras grande) por $8.900 · Mercado Pago 191462092922 · Santiago Guiraldes
 - 2026-11-24 21:32 UTC · juego · Stock inicial del Drop 00 cargado: gorra negra 9, gorra beige 9, shaker negro 10, shaker claro 10, medias negras grande 30, medias negras súper 30, medias hueso grande 18, medias hueso súper 18, medias beige grande 17, m
 - 2026-11-04 23:23 UTC · tienda web · Venta: 1 × Medias (par) por $9.900 · Mercado Pago 187816409748 · 3802704732
-- 2026-11-04 23:12 UTC · juego · Llegaron 1 medias (par): ahora hay 2
