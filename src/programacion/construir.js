@@ -9,6 +9,8 @@ import { crearTransporteGmail, crearTransporteGmailApi } from "../descuentos/cor
 import { crearConsultaCodigo, crearEnvioDescuentos } from "../descuentos/lista-espera.js";
 import { crearClienteMercadoPago } from "../pagos/mercadopago.js";
 import { crearRutasVentas } from "../pagos/rutas.js";
+import { crearCotizadorEnvio } from "../pagos/envio.js";
+import { ErrorPedido } from "../pagos/pedidos.js";
 import { crearArrepentimientos } from "../pagos/arrepentimiento.js";
 import { crearRutasProgramacion } from "./rutas.js";
 import { crearServicio } from "./servicio.js";
@@ -134,7 +136,7 @@ export async function construirProgramacion({ pool, env = process.env, fetchFn =
         if (!correo) return console.warn(`Pedido pagado (sin correo configurado para avisar al comprador ${para}).`);
         await correo.enviar({ para, asunto, html, texto });
       },
-      cotizarEnvio: Number.isInteger(costoFijo) && costoFijo > 0 ? async () => ({ costo: costoFijo, servicio: "Correo Argentino" }) : null,
+      cotizarEnvio: crearCotizadorEnvio({ costoFijo, crearError: (m) => new ErrorPedido(m) }), // gratis en Vicente López; en el resto cobra ENVIO_COSTO_FIJO si está
       urlPublica: env.URL_PUBLICA.replace(/\/$/, ""),
       urlLanding: env.URL_LANDING.replace(/\/$/, ""),
     });

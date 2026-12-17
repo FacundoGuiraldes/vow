@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import express from "express";
 import { firmaValida } from "./mercadopago.js";
-import { confirmarPago, crearPedido, ErrorPedido, marcarDespachado, pedidosParaEnviar, RESERVA_MS, stockDisponible } from "./pedidos.js";
+import { armarMailComprador, confirmarPago, crearPedido, ErrorPedido, marcarDespachado, pedidosParaEnviar, RESERVA_MS, stockDisponible } from "./pedidos.js";
 import { alCambiarElStock } from "../programacion/stock-eventos.js";
 import { crearRutasVentas } from "./rutas.js";
 import { aplicarInventario, leerInventario } from "../programacion/inventario.js";
@@ -334,5 +334,45 @@ describe("estado de la venta sin configurar", () => {
       servidor.closeAllConnections();
       servidor.close();
     }
+  });
+});
+
+describe("envío gratis a Vicente López", () => {
+  test("es gratis por código postal, con o sin letras, y fuera de la zona cobra el costo fijo si hay", async () => {
+    const { crearCotizadorEnvio, esEnvioGratis } = await import("./envio.js");
+    for (const cp of ["1636", "B1636", "B1636ABC", "1638", "1602", "1604", "1637", "1605", "1603", "1606", "1607"]) assert.equal(esEnvioGratis(cp), true, cp);
+    for (const cp of ["1425", "1640", "1642", "", undefined]) assert.equal(esEnvioGratis(cp), false, String(cp));
+    const conCosto = crearCotizadorEnvio({ costoFijo: 5000, crearError: (m) => new ErrorPedido(m) });
+    assert.deepEqual(await conCosto({ cp: "B1636" }), { costo: 0, servicio: "Envío gratis Vicente López" });
+    assert.deepEqual(await conCosto({ cp: "1425" }), { costo: 5000, servicio: "Correo Argentino" });
+    const sinCosto = crearCotizadorEnvio({ costoFijo: NaN, crearError: (m) => new ErrorPedido(m) });
+    await assert.rejects(sinCosto({ cp: "1425" }), (e) => e instanceof ErrorPedido && /gratis solo en/.test(e.message));
+  });
+
+  test("un pedido con envío a Olivos no suma costo de envío", async () => {
+    const { crearCotizadorEnvio } = await import("./envio.js");
+    const repo = crearRepositorioMemoria();
+    await aplicarInventario(repo, { tipo: "entrada", sku: "shaker-negro", cantidad: 5 });
+    const preferencias = [];
+    const mp = { crearPreferencia: async (p) => { preferencias.push(p); return { init_point: `https://mp.test/${p.external_reference}` }; } };
+    const r = await crearPedido({ repo, mp, ...base, cotizarEnvio: crearCotizadorEnvio({ costoFijo: 5000, crearError: (m) => new ErrorPedido(m) }), cuerpo: { items: [{ producto: "shaker", cantidad: 1, shaker: "negro" }], comprador: COMPRADOR, entrega: { tipo: "envio", cp: "B1636", calle: "Calle", numero: "1", localidad: "Olivos", provincia: "Buenos Aires" } } });
+    assert.equal(r.envio.costo, 0);
+    assert.equal(r.importe, 11900);
+    assert.ok(!preferencias[0].items.some((i) => /Envío/.test(i.title)));
+  });
+});
+
+describe("mail de confirmación con entrega en mano", () => {
+  const pedidoBase = { comprador: COMPRADOR, importe: 11900, lineas: [{ producto: "shaker", cantidad: 1, shaker: "negro", nombre: "Shaker" }], envio: { costo: 0, servicio: "Envío gratis Vicente López" } };
+  test("en Vicente López dice que se coordina la entrega y no habla de seguimiento", () => {
+    const m = armarMailComprador("abcd1234efgh", { ...pedidoBase, entrega: { tipo: "envio", cp: "B1636", calle: "Calle", numero: "1", localidad: "Olivos", provincia: "Buenos Aires" } });
+    assert.match(m.texto, /Te lo llevamos nosotros/);
+    assert.match(m.texto, /según tu disponibilidad/);
+    assert.doesNotMatch(m.texto, /seguimiento/);
+    assert.doesNotMatch(m.html, /seguimiento/);
+  });
+  test("fuera de la zona sigue con el código de seguimiento", () => {
+    const m = armarMailComprador("abcd1234efgh", { ...pedidoBase, entrega: { tipo: "envio", cp: "1425", calle: "Salguero", numero: "100", localidad: "CABA", provincia: "Buenos Aires" } });
+    assert.match(m.texto, /código de seguimiento/);
   });
 });

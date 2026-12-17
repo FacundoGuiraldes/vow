@@ -7,6 +7,10 @@ import { ErrorCodigo } from "../descuentos/codigos.js";
 import { CATALOGO, ErrorInventario, GRUPOS_ROPA, PRODUCTOS, aplicarInventario, leerInventario, lineaDeVenta } from "../programacion/inventario.js";
 import { avisarCambioDeStock } from "../programacion/stock-eventos.js";
 import { RETIRO, WHATSAPP_VISIBLE, enlaceWhatsApp } from "./contacto.js";
+import { esEnvioGratis } from "./envio.js";
+
+// Envío gratis a Vicente López: lo lleva Facundo en mano, a coordinar según la disponibilidad de ambos
+const entregaEnMano = (pedido) => pedido.entrega?.tipo === "envio" && esEnvioGratis(pedido.entrega.cp);
 
 const CLAVE = "pedidos";
 const MAX_PEDIDOS = 300;
@@ -218,10 +222,10 @@ export function textoDeAvisoDePedido(id, pedido, { sinStock = false } = {}) {
     ...productosDelPedido(pedido).map((p) => `· ${p}`),
     "",
     `Comprador: ${c.nombre} · ${c.email} · ${c.telefono}`,
-    pedido.entrega?.tipo === "envio" ? `Enviar a: ${direccionDelPedido(pedido.entrega)}` : "Entrega: retira en persona en Olivos, desde el día siguiente a la compra y de 12 a 21 hs (coordinar el horario con el comprador).",
+    entregaEnMano(pedido) ? `Entregar en mano (envío gratis Vicente López): ${direccionDelPedido(pedido.entrega)}. Coordinar día y hora por WhatsApp con el comprador, lo antes posible.` : pedido.entrega?.tipo === "envio" ? `Enviar a: ${direccionDelPedido(pedido.entrega)}` : "Entrega: retira en persona en Olivos, desde el día siguiente a la compra y de 12 a 21 hs (coordinar el horario con el comprador).",
     pedido.envio?.costo ? `Envío cobrado: ${pesos(pedido.envio.costo)} (${pedido.envio.servicio})` : "",
     "",
-    sinStock ? "" : "Cuando lo despaches, marcalo en VOW HQ (Caja → Para enviar) con el código de seguimiento.",
+    sinStock ? "" : entregaEnMano(pedido) ? "Cuando lo entregues, marcalo en VOW HQ (Caja → Para enviar), sin código de seguimiento." : "Cuando lo despaches, marcalo en VOW HQ (Caja → Para enviar) con el código de seguimiento.",
   ];
   return lineas.filter((l, i, a) => l !== "" || (a[i - 1] !== "" && i < a.length - 1)).join("\n").trim();
 }
@@ -233,8 +237,10 @@ export function armarMailComprador(id, pedido) {
   const c = pedido.comprador;
   const retira = pedido.entrega?.tipo !== "envio";
   const productos = productosDelPedido(pedido);
-  const enlace = enlaceWhatsApp(`Hola! Compré en VOW (pedido ${id.slice(0, 8)}) y quiero coordinar ${retira ? "el retiro" : "mi pedido"}.`);
-  const entrega = retira
+  const enMano = entregaEnMano(pedido);
+  const enlace = enlaceWhatsApp(`Hola! Compré en VOW (pedido ${id.slice(0, 8)}) y quiero coordinar ${retira ? "el retiro" : enMano ? "la entrega" : "mi pedido"}.`);
+  const textoEnMano = `Te lo llevamos nosotros a: ${enMano ? direccionDelPedido(pedido.entrega) : ""}. El envío es gratis. Coordinamos el día y la hora por WhatsApp (${WHATSAPP_VISIBLE}), según tu disponibilidad, y lo hacemos lo antes posible: ${enlace}`;
+  const entrega = enMano ? textoEnMano : retira
     ? `Retiro en persona: ${RETIRO.direccion}, ${RETIRO.horario}. Para acordar el día y la hora, escribinos por WhatsApp (${WHATSAPP_VISIBLE}): ${enlace}`
     : `Te lo enviamos a: ${direccionDelPedido(pedido.entrega)}. Cuando lo despachemos te pasamos el código de seguimiento por WhatsApp (${WHATSAPP_VISIBLE}): ${enlace}`;
   const texto = [`Hola ${c.nombre}, gracias por tu compra en VOW. Recibimos tu pago de ${pesos(pedido.importe)}.`, "", "Tu pedido:", ...productos.map((p) => `· ${p}`), "", entrega, "", "VOW · Argentina"].join("\n");
@@ -242,7 +248,7 @@ export function armarMailComprador(id, pedido) {
 <tr><td style="font-size:12px;letter-spacing:3px;color:#8C8378;text-transform:uppercase;padding-bottom:14px;">VOW · Tu pedido</td></tr>
 <tr><td style="font-size:26px;font-weight:bold;text-transform:uppercase;padding-bottom:18px;">Recibimos tu pago</td></tr>
 <tr><td style="font-size:16px;line-height:1.6;color:#CDBFA6;padding-bottom:18px;">Hola ${escapar(c.nombre)}, gracias por tu compra. Pagaste ${escapar(pesos(pedido.importe))}.<br><br><strong style="color:#ECE8E1;">Tu pedido:</strong><br>${productos.map((p) => `· ${escapar(p)}`).join("<br>")}</td></tr>
-<tr><td style="font-size:16px;line-height:1.6;color:#CDBFA6;padding-bottom:24px;">${retira ? `<strong style="color:#ECE8E1;">Retiro en persona:</strong> ${escapar(RETIRO.direccion)}, ${escapar(RETIRO.horario)}.<br>Para acordar el día y la hora, escribinos por WhatsApp.` : `<strong style="color:#ECE8E1;">Te lo enviamos a:</strong> ${escapar(direccionDelPedido(pedido.entrega))}.<br>Cuando lo despachemos te pasamos el código de seguimiento por WhatsApp.`}</td></tr>
+<tr><td style="font-size:16px;line-height:1.6;color:#CDBFA6;padding-bottom:24px;">${enMano ? `<strong style="color:#ECE8E1;">Te lo llevamos nosotros a:</strong> ${escapar(direccionDelPedido(pedido.entrega))}.<br>El envío es gratis. Coordinamos el día y la hora por WhatsApp, según tu disponibilidad, y lo hacemos lo antes posible.` : retira ? `<strong style="color:#ECE8E1;">Retiro en persona:</strong> ${escapar(RETIRO.direccion)}, ${escapar(RETIRO.horario)}.<br>Para acordar el día y la hora, escribinos por WhatsApp.` : `<strong style="color:#ECE8E1;">Te lo enviamos a:</strong> ${escapar(direccionDelPedido(pedido.entrega))}.<br>Cuando lo despachemos te pasamos el código de seguimiento por WhatsApp.`}</td></tr>
 <tr><td style="padding-bottom:28px;"><a href="${escapar(enlace)}" style="display:inline-block;background:#ECE8E1;color:#0A0A0A;padding:16px 28px;font-weight:bold;letter-spacing:2px;text-decoration:none;text-transform:uppercase;font-size:13px;">Escribinos por WhatsApp</a><div style="font-size:12px;color:#8C8378;padding-top:10px;">${escapar(WHATSAPP_VISIBLE)}</div></td></tr>
 <tr><td style="font-size:11px;color:#8C8378;border-top:1px solid #1A1A1A;padding-top:16px;">VOW · Argentina</td></tr></table></td></tr></table></body></html>`;
   return { asunto: "VOW: recibimos tu pedido", html, texto };

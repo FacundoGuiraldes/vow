@@ -113,12 +113,14 @@
             <label><input type="radio" name="entrega" value="retiro" checked> Retiro en persona (Olivos)</label>
             <p class="tienda__nota" id="tienda-retiro-nota"></p>
             <label id="tienda-opcion-envio"><input type="radio" name="entrega" value="envio"> Envío a domicilio</label>
+            <p class="tienda__nota" id="tienda-envio-nota"></p>
           </fieldset>
           <div id="tienda-envio-datos" hidden>
             <label>Calle<input name="calle" autocomplete="address-line1" maxlength="80"></label>
             <label>Número<input name="numero" maxlength="10"></label>
             <label>Piso y departamento (opcional)<input name="piso" maxlength="20"></label>
             <label>Código postal<input name="cp" autocomplete="postal-code" maxlength="10"></label>
+            <p class="tienda__nota" id="tienda-envio-cp-nota" aria-live="polite"></p>
             <label>Localidad<input name="localidad" autocomplete="address-level2" maxlength="60"></label>
             <label>Provincia<input name="provincia" autocomplete="address-level1" maxlength="40"></label>
           </div>
