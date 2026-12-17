@@ -111,7 +111,7 @@ describe("mail y envío", () => {
     const correo = { contacto: "vow@gmail.com", enviar: async ({ para, texto }) => { if (para === falla) throw new Error("rechazado"); enviados.push({ para, texto }); } };
     const emails = ["a@x.com", "b@x.com", "c@x.com"];
     const envio = crearEnvioDescuentos({ codigos, listarEmails: async () => emails, correo, porcentaje: 10, urlLanding: "https://vow.test", ahora, pausaMs: 0, dormir: async () => {} });
-    assert.deepEqual(await envio.estado(), { anotados: 3, pendientes: 3, enviados: 0, usados: 0, porcentaje: 10, dias: 14 });
+    assert.deepEqual(await envio.estado(), { anotados: 3, pendientes: 3, enviados: 0, usados: 0, porRecordar: 3, porcentaje: 10, dias: 14 });
     await assert.rejects(envio.enviar({ esperados: 2 }), /Hay 3 personas/); // cantidad vieja: no manda nada
     assert.equal(enviados.length, 0);
     const r = await envio.enviar({ esperados: 3 });
@@ -307,5 +307,46 @@ describe("código público de promoción (solo packs)", () => {
     const { "a@x.com": { codigo } } = await ctx.codigos.asegurarCodigos({ emails: ["a@x.com"], porcentaje: 10, venceEn: null });
     const r = await crearPedido({ repo: ctx.repo, mp: ctx.mp, codigos: ctx.codigos, ...base, cuerpo: { items: keptMasShaker, comprador: COMPRADOR, entrega: { tipo: "retiro" }, codigo: `${codigo} LANZAMIENTO` } }).catch((e) => e);
     assert.ok(r instanceof ErrorPedido); // dos códigos juntos no existen como código
+  });
+});
+
+describe("recordatorio de códigos", () => {
+  const armarEnvio = async () => {
+    const repo = crearRepositorioMemoria();
+    const codigos = crearGestorCodigos({ repo, ahora });
+    const emails = ["a@x.com", "b@x.com", "c@x.com"];
+    const enviados = [];
+    const correo = { contacto: "vow@x.com", enviar: async (m) => { enviados.push(m); } };
+    const envio = crearEnvioDescuentos({ codigos, listarEmails: async () => emails, correo, porcentaje: 10, dias: 14, urlLanding: "https://vow.test", ahora, pausaMs: 0, dormir: async () => {} });
+    return { codigos, envio, enviados };
+  };
+
+  test("renueva el vencimiento, manda el mismo código y deja afuera a quien ya lo usó", async () => {
+    const { codigos, envio, enviados } = await armarEnvio();
+    const viejo = await codigos.asegurarCodigos({ emails: ["a@x.com", "b@x.com", "c@x.com"], porcentaje: 10, venceEn: new Date(reloj - 86_400_000).toISOString() });
+    await codigos.consumir(viejo["c@x.com"].codigo, "pedido1");
+    await assert.rejects(codigos.validar(viejo["a@x.com"].codigo), /venció/);
+    assert.equal((await envio.estado()).porRecordar, 2);
+    await assert.rejects(envio.recordar({ esperados: 3 }), /Hay 2 personas por recordar/);
+    const r = await envio.recordar({ esperados: 2 });
+    assert.equal(r.enviados, 2);
+    assert.equal(r.quedan, 0);
+    assert.deepEqual(enviados.map((m) => m.asunto), ["Tu código de VOW sigue disponible", "Tu código de VOW sigue disponible"]);
+    assert.ok(enviados[0].texto.includes(viejo["a@x.com"].codigo));
+    assert.equal((await codigos.validar(viejo["a@x.com"].codigo)).porcentaje, 10); // ya no está vencido
+    await assert.rejects(codigos.validar(viejo["c@x.com"].codigo), /venció/); // el usado no se renovó
+    assert.equal((await envio.estado()).porRecordar, 0); // no se repite
+  });
+
+  test("quien no tiene código no recibe recordatorio y la prueba lleva un código que no sirve", async () => {
+    const { codigos, envio, enviados } = await armarEnvio();
+    await codigos.asegurarCodigos({ emails: ["a@x.com"], porcentaje: 10, venceEn: null });
+    const r = await envio.recordar({ esperados: 3 });
+    assert.equal(r.enviados, 1);
+    assert.equal(r.sinCodigo, 2);
+    assert.equal(enviados.length, 1);
+    await envio.pruebaRecordatorio("facu@x.com");
+    assert.match(enviados.at(-1).texto, /VOW-EJEMPL/);
+    assert.match(enviados.at(-1).texto, /prueba/);
   });
 });
