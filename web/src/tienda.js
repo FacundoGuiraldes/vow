@@ -9,7 +9,7 @@ const enlaceWhatsApp = mensaje => `https://wa.me/${negocio.whatsapp.numero}?text
 const pesos = n => `$${n.toLocaleString('es-AR')}`;
 const COLORES = { gorra: ['negra', 'beige'], shaker: ['negro', 'claro'], medias: ['negro', 'hueso', 'beige'], remera: ['washed', 'beige'], bermuda: ['negra', 'crema'], musculosa: ['gris-topo', 'negra'] };
 const TALLES = { grande: 'Grande (37 al 40)', super: 'Súper (41 al 44)' };
-const TALLES_ROPA = ['s', 'm', 'l', 'xl'];
+const TALLES_ROPA = ['m', 'l', 'xl', 'xxl']; // talles reales (grilla del proveedor); no hay S
 const ETIQUETAS = { gorra: 'la gorra', shaker: 'el shaker', medias: 'las medias', remera: 'la remera', bermuda: 'la bermuda', musculosa: 'la musculosa' };
 // Qué talles tiene cada grupo (las medias y la ropa) y en qué campo de la línea va el talle elegido
 const tallesDe = (grupo) => (grupo === 'medias' ? Object.keys(TALLES) : GRUPOS_ROPA.includes(grupo) ? TALLES_ROPA : null);

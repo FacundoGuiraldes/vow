@@ -22,7 +22,7 @@ describe("precios", () => {
       assert.equal(precio({ producto, remera: "washed", color: "washed", ...resto }), washed, `${producto} con remera washed`);
     }
     assert.equal(precio({ producto: "bermuda", color: "crema", talle: "xl" }), 44900);
-    assert.equal(precio({ producto: "musculosa", color: "gris-topo", talle: "s" }), 24900);
+    assert.equal(precio({ producto: "musculosa", color: "gris-topo", talle: "m" }), 24900);
     assert.equal(precio({ producto: "pact", musculosa: "negra", talle_musculosa: "m", bermuda: "negra", talle_bermuda: "m", shaker: "claro" }), 72900);
     assert.equal(precio({ producto: "rite", musculosa: "negra", talle_musculosa: "m", shaker: "claro", medias: "hueso", talle: "super" }), 39900);
   });
@@ -42,9 +42,10 @@ describe("talle y color de la ropa", () => {
     assert.deepEqual(l.descuenta, { "bermuda-crema-xl": 2 });
     assert.throws(() => lineaDeVenta({ producto: "bond", remera: "beige", bermuda: "negra", talle_remera: "m" }), ErrorInventario);
     assert.throws(() => lineaDeVenta({ producto: "remera", color: "gris-topo", talle: "m" }), ErrorInventario);
-    assert.throws(() => lineaDeVenta({ producto: "remera", color: "beige", talle: "xxl" }), ErrorInventario);
-    const covenant = lineaDeVenta({ producto: "covenant", remera: "beige", talle_remera: "s", bermuda: "negra", talle_bermuda: "m", gorra: "beige", medias: "hueso", talle: "super", shaker: "claro" });
-    assert.deepEqual(Object.keys(covenant.descuenta).sort(), ["bermuda-negra-m", "gorra-beige", "medias-hueso-super", "remera-beige-s", "shaker-claro"]);
+    assert.throws(() => lineaDeVenta({ producto: "remera", color: "beige", talle: "s" }), ErrorInventario); // el S no existe: los talles son M, L, XL y XXL
+    assert.equal(lineaDeVenta({ producto: "remera", color: "beige", talle: "xxl" }).descuenta["remera-beige-xxl"], 1);
+    const covenant = lineaDeVenta({ producto: "covenant", remera: "beige", talle_remera: "m", bermuda: "negra", talle_bermuda: "l", gorra: "beige", medias: "hueso", talle: "super", shaker: "claro" });
+    assert.deepEqual(Object.keys(covenant.descuenta).sort(), ["bermuda-negra-l", "gorra-beige", "medias-hueso-super", "remera-beige-m", "shaker-claro"]);
   });
 });
 

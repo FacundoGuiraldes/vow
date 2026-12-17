@@ -12,7 +12,7 @@ import { crearRutasVentas } from "../pagos/rutas.js";
 import { crearArrepentimientos } from "../pagos/arrepentimiento.js";
 import { crearRutasProgramacion } from "./rutas.js";
 import { crearServicio } from "./servicio.js";
-import { cargarStockInicial } from "./inventario.js";
+import { cargarStockInicial, migrarTallesRopa } from "./inventario.js";
 import { MARCA_STOCK_INICIAL, MARCA_STOCK_ROPA, STOCK_INICIAL, STOCK_ROPA } from "./stock-inicial.js";
 
 export const VARIABLES_OBLIGATORIAS = ["PROGRAMACION_SECRETO", "URL_PUBLICA"];
@@ -22,6 +22,12 @@ export async function construirProgramacion({ pool, env = process.env, fetchFn =
   if (faltan.length) return { router: null, faltan };
 
   const repo = crearRepositorio(pool);
+  // Una sola vez: corrige los talles de la ropa ya cargados (S/M/L/XL eran M/L/XL/XXL). Va antes de cualquier carga de stock.
+  try {
+    if (await migrarTallesRopa(repo)) console.log("Talles de la ropa corregidos en el stock.");
+  } catch (error) {
+    console.error("No se pudieron corregir los talles de la ropa:", error.message);
+  }
   // Carga única del stock real (queda una marca en la base: los reinicios no la repiten)
   try {
     if (await cargarStockInicial(repo, STOCK_INICIAL, { marca: MARCA_STOCK_INICIAL })) console.log("Stock inicial del Drop 00 cargado.");

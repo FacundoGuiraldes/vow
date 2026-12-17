@@ -18,7 +18,8 @@ export const PRODUCTOS = {
   "medias-beige-super": { nombre: "Medias beige Súper", corto: "Medias beige Súper", grupo: "medias" },
 };
 // Ropa (llegó en diciembre): prenda + color + talle. Está en el Almacén pero NO en CATALOGO: no se vende en la tienda hasta que Facundo la anuncie.
-export const TALLES_ROPA = ["S", "M", "L", "XL"];
+// Talles reales de la ropa (grilla del proveedor): M, L, XL y XXL. No existe S.
+export const TALLES_ROPA = ["M", "L", "XL", "XXL"];
 export const PRENDAS = {
   remera: { nombre: "Remera", colores: { washed: "washed", beige: "beige" } },
   bermuda: { nombre: "Bermuda baggy", colores: { negra: "negra", crema: "crema" } },
@@ -241,6 +242,39 @@ export function markdownDeInventario(inv) {
   const lineas = ventas.length ? ventas.map((v) => `- ${v.fecha} · ${v.items.map((l) => `${l.cantidad} × ${CATALOGO[l.producto]?.nombre ?? l.producto}${Object.values(l.colores).length ? ` (${Object.values(l.colores).join(", ")})` : ""}`).join(" + ")} · ${pesos(v.importe)}${v.nota ? ` · ${v.nota.replace(/\|/g, "/")}` : ""}${v.anulada ? " · ANULADA" : ""}`) : ["_Todavía no hay ventas._"];
   const movs = inv.movimientos.length ? [...inv.movimientos].reverse().slice(0, 40).map((m) => `- ${m.en.slice(0, 16).replace("T", " ")} UTC · ${m.origen === "juego" ? "juego" : m.origen === "web" ? "tienda web" : "bot"} · ${m.texto}`) : ["_Sin movimientos._"];
   return ["# Inventario y ventas del Drop 00", "", "Copia automática del Almacén y la Caja de VOW HQ. La fuente de verdad es la base de datos del servicio: no se edita a mano acá (el próximo sincronizado lo pisa).", "", "## Stock", "", "| Producto | Cantidad |", "| --- | --- |", ...filas, "", "## Ventas", "", ...lineas, "", "## Últimos movimientos", "", ...movs, ""].join("\n");
+}
+
+// Los talles de la ropa se habían cargado corridos: lo que figuraba como S / M / L / XL es en realidad M / L / XL / XXL.
+// Se renombra una sola vez (queda una marca en la base): cada talle sube un lugar, todos a la vez, así que no se pisan.
+export const MARCA_TALLES_ROPA = "talles_ropa_reales_v1";
+const TALLE_REAL = { s: "m", m: "l", l: "xl", xl: "xxl" };
+const renombrarSku = (sku) => {
+  const m = /^(remera|bermuda|musculosa)-(.+)-(s|m|l|xl)$/.exec(sku);
+  return m ? `${m[1]}-${m[2]}-${TALLE_REAL[m[3]]}` : sku;
+};
+const renombrarClaves = (objeto) => Object.fromEntries(Object.entries(objeto ?? {}).map(([sku, n]) => [renombrarSku(sku), n]));
+
+export function migrarTallesRopa(repo, { ahora = Date.now() } = {}) {
+  return enCola(async () => {
+    if (await repo.leerEstado(MARCA_TALLES_ROPA)) return false;
+    const g = await repo.leerEstado("inventario");
+    let cambio = false;
+    if (g && typeof g === "object") {
+      const inv = { ...g };
+      if (g.stock && typeof g.stock === "object") inv.stock = renombrarClaves(g.stock);
+      if (g.ventas && typeof g.ventas === "object") {
+        inv.ventas = Object.fromEntries(Object.entries(g.ventas).map(([id, v]) => [id, { ...v, items: Array.isArray(v?.items) ? v.items.map((it) => ({ ...it, descuenta: renombrarClaves(it?.descuenta) })) : v?.items }]));
+      }
+      cambio = JSON.stringify(inv.stock) !== JSON.stringify(g.stock) || JSON.stringify(inv.ventas) !== JSON.stringify(g.ventas);
+      if (cambio) {
+        inv.movimientos = [...(Array.isArray(g.movimientos) ? g.movimientos : []), { en: new Date(ahora).toISOString(), origen: "juego", texto: "Talles de la ropa corregidos: lo que figuraba como S, M, L y XL es M, L, XL y XXL." }].slice(-MAX_MOVIMIENTOS);
+        await repo.guardarEstado("inventario", inv);
+      }
+    }
+    await repo.guardarEstado(MARCA_TALLES_ROPA, { en: new Date(ahora).toISOString() });
+    if (cambio) avisarCambioDeStock();
+    return cambio;
+  });
 }
 
 // Carga única del stock real: deja cada SKU en la cantidad indicada con un solo movimiento. Se usa una sola vez (la marca queda en el estado).
