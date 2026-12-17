@@ -111,7 +111,7 @@ Costos por unidad: gorra $15.325, medias $2.708, shaker $6.270. Precios pensados
 
 Costo total: **$1.946.000** (cada costo es por unidad, ya con todo incluido).
 
-| Prenda | Color | Unidades | Reparto S / M / L / XL | Costo por unidad | Precio de venta recomendado |
+| Prenda | Color | Unidades | Reparto M / L / XL / XXL | Costo por unidad | Precio de venta recomendado |
 |---|---|---|---|---|---|
 | Remera over | washed | 20 | 3 / 7 / 7 / 3 | $14.500 | $29.900 |
 | Remera over | beige | 20 | 3 / 7 / 7 / 3 | $12.600 | $24.900 |
