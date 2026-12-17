@@ -188,8 +188,7 @@ export async function iniciarTienda(apiUrl, alAbrir = () => {}) {
             el('span', { class: 'tienda__linea-precio' }, pesos(precioDeLinea(l, descuento, soloPacks) * l.cantidad)));
         })),
         ...(descuento ? [el('p', { class: 'tienda__total' }, el('span', {}, `Descuento VOW (${descuento}%${soloPacks ? ' en packs' : ''})`), el('strong', {}, `− ${pesos(sinDescuento - total)}`))] : []),
-        el('p', { class: 'tienda__total' }, el('span', {}, 'Total productos'), el('strong', {}, pesos(total))),
-        el('p', { class: 'tienda__nota' }, 'El envío, si lo elegís, se suma al pagar.')
+        el('p', { class: 'tienda__total' }, el('span', {}, 'Total productos'), el('strong', {}, pesos(total)))
       );
     }
     botonPagar.disabled = carrito.length === 0;
