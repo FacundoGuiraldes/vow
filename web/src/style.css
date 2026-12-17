@@ -75,7 +75,9 @@ img { max-width: 100%; }
 /* El cursor custom solo existe con mouse real; en touch/teclado queda el cursor del sistema */
 .cursor { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  body.has-cursor, body.has-cursor * { cursor: none; }
+  /* Con el panel del carrito abierto (un <dialog> modal, que vive en la capa superior y tapa al cursor custom) vuelve el cursor del sistema */
+  body.has-cursor:not(:has(dialog[open])), body.has-cursor:not(:has(dialog[open])) * { cursor: none; }
+  body.has-cursor:has(dialog[open]) .cursor { display: none; }
   .cursor {
     display: block; position: fixed; top: 0; left: 0; width: 18px; height: 18px;
     background: var(--bordo); border-radius: 4px; pointer-events: none; opacity: 0;

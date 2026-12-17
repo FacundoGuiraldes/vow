@@ -11,6 +11,6 @@ export function crearCotizadorEnvio({ costoFijo = 0, crearError }) {
   return async ({ cp }) => {
     if (esEnvioGratis(cp)) return { costo: 0, servicio: "Envío gratis Vicente López" };
     if (Number.isInteger(costoFijo) && costoFijo > 0) return { costo: costoFijo, servicio: "Correo Argentino" };
-    throw crearError(`Por ahora el envío es gratis solo en ${ZONAS_ENVIO_GRATIS}. En el resto, el retiro en Olivos se coordina por WhatsApp.`);
+    throw crearError(`Por ahora el envío es gratis en ${ZONAS_ENVIO_GRATIS}. Para otras zonas, escribinos por WhatsApp o elegí el retiro en Olivos.`);
   };
 }

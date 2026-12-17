@@ -346,7 +346,7 @@ describe("envío gratis a Vicente López", () => {
     assert.deepEqual(await conCosto({ cp: "B1636" }), { costo: 0, servicio: "Envío gratis Vicente López" });
     assert.deepEqual(await conCosto({ cp: "1425" }), { costo: 5000, servicio: "Correo Argentino" });
     const sinCosto = crearCotizadorEnvio({ costoFijo: NaN, crearError: (m) => new ErrorPedido(m) });
-    await assert.rejects(sinCosto({ cp: "1425" }), (e) => e instanceof ErrorPedido && /gratis solo en/.test(e.message));
+    await assert.rejects(sinCosto({ cp: "1425" }), (e) => e instanceof ErrorPedido && /envío es gratis en todo Vicente López/.test(e.message));
   });
 
   test("un pedido con envío a Olivos no suma costo de envío", async () => {
