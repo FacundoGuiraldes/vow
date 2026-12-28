@@ -1,0 +1,635 @@
+{
+  "fecha": "2026-12-28",
+  "cuenta": {
+    "usuario": "vow_ar",
+    "seguidores": 706,
+    "seguidos": 195
+  },
+  "referencias": [
+    "Fuark",
+    "Gymshark",
+    "YoungLA",
+    "Darcsport",
+    "Vanquish Fitness",
+    "Fitnesas",
+    "PRO ONE",
+    "Blat Balance"
+  ],
+  "porTipo": {
+    "reel": {
+      "cantidad": 6,
+      "medianaReaccionesPorSeguidor": 0.042492917847025496,
+      "medianaVistasPorSeguidor": 1.8838526912181304,
+      "medianaAlcancePorSeguidor": 1.2655807365439093,
+      "medianaInteraccionesPorAlcance": 0.035655969959157506,
+      "medianaEnviosPorAlcance": 0.0018133310107099217,
+      "guardados": 5,
+      "compartidos": 7
+    },
+    "carrusel": {
+      "cantidad": 5,
+      "medianaReaccionesPorSeguidor": 0.029745042492917848,
+      "medianaVistasPorSeguidor": 0.9305949008498584,
+      "medianaAlcancePorSeguidor": 0.28753541076487255,
+      "medianaInteraccionesPorAlcance": 0.10344827586206896,
+      "medianaEnviosPorAlcance": 0.005952380952380952,
+      "guardados": 11,
+      "compartidos": 52
+    }
+  },
+  "referenciasPorTipo": {
+    "reel": {
+      "cuentas": 8,
+      "medianaReaccionesPorSeguidor": 0.0004822032763583284,
+      "medianaVistasPorSeguidor": 0.044702673425805174
+    },
+    "carrusel": {
+      "cuentas": 8,
+      "medianaReaccionesPorSeguidor": 0.0008548468209674115,
+      "medianaVistasPorSeguidor": null
+    },
+    "imagen": {
+      "cuentas": 3,
+      "medianaReaccionesPorSeguidor": 0.0004123767401392111,
+      "medianaVistasPorSeguidor": null
+    }
+  },
+  "comparacion": [
+    {
+      "tipo": "reel",
+      "medida": "reacciones por seguidor",
+      "cantidad": 6,
+      "vow": 0.042492917847025496,
+      "referencias": 0.0004822032763583284,
+      "veredicto": "por encima"
+    },
+    {
+      "tipo": "reel",
+      "medida": "vistas por seguidor",
+      "cantidad": 6,
+      "vow": 1.8838526912181304,
+      "referencias": 0.044702673425805174,
+      "veredicto": "por encima"
+    },
+    {
+      "tipo": "carrusel",
+      "medida": "reacciones por seguidor",
+      "cantidad": 5,
+      "vow": 0.029745042492917848,
+      "referencias": 0.0008548468209674115,
+      "veredicto": "por encima"
+    },
+    {
+      "tipo": "carrusel",
+      "medida": "vistas por seguidor",
+      "cantidad": 5,
+      "vow": 0.9305949008498584,
+      "referencias": null,
+      "veredicto": "sin datos para comparar"
+    }
+  ],
+  "horarios": {
+    "porFranja": [
+      {
+        "clave": "tarde (12 a 18 h)",
+        "cantidad": 3,
+        "medianaInteraccionesPorAlcance": 0.10344827586206896,
+        "medianaAlcancePorSeguidor": 0.28753541076487255,
+        "muestraSuficiente": true
+      },
+      {
+        "clave": "mañana (6 a 12 h)",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.06921318968331701,
+        "medianaAlcancePorSeguidor": 4.338526912181303,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "noche (18 a 24 h)",
+        "cantidad": 7,
+        "medianaInteraccionesPorAlcance": 0.045366795366795366,
+        "medianaAlcancePorSeguidor": 1.0637393767705383,
+        "muestraSuficiente": true
+      }
+    ],
+    "porDia": [
+      {
+        "clave": "domingo",
+        "cantidad": 2,
+        "medianaInteraccionesPorAlcance": 0.07204089769879245,
+        "medianaAlcancePorSeguidor": 0.415014164305949,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "miércoles",
+        "cantidad": 3,
+        "medianaInteraccionesPorAlcance": 0.06921318968331701,
+        "medianaAlcancePorSeguidor": 1.9107648725212465,
+        "muestraSuficiente": true
+      },
+      {
+        "clave": "viernes",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.06725146198830409,
+        "medianaAlcancePorSeguidor": 0.48441926345609065,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "sábado",
+        "cantidad": 2,
+        "medianaInteraccionesPorAlcance": 0.06094369196190927,
+        "medianaAlcancePorSeguidor": 1.795325779036827,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "lunes",
+        "cantidad": 2,
+        "medianaInteraccionesPorAlcance": 0.056963515215229216,
+        "medianaAlcancePorSeguidor": 1.456798866855524,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "jueves",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.047936085219707054,
+        "medianaAlcancePorSeguidor": 1.0637393767705383,
+        "muestraSuficiente": false
+      }
+    ],
+    "mejorFranja": {
+      "clave": "tarde (12 a 18 h)",
+      "cantidad": 3,
+      "medianaInteraccionesPorAlcance": 0.10344827586206896,
+      "medianaAlcancePorSeguidor": 0.28753541076487255,
+      "muestraSuficiente": true
+    },
+    "mejorDia": {
+      "clave": "miércoles",
+      "cantidad": 3,
+      "medianaInteraccionesPorAlcance": 0.06921318968331701,
+      "medianaAlcancePorSeguidor": 1.9107648725212465,
+      "muestraSuficiente": true
+    }
+  },
+  "formatos": [
+    {
+      "tipo": "carrusel",
+      "cantidad": 5,
+      "enviosPorAlcance": 0.005952380952380952,
+      "interaccionesPorAlcance": 0.10344827586206896,
+      "muestraSuficiente": true
+    },
+    {
+      "tipo": "reel",
+      "cantidad": 6,
+      "enviosPorAlcance": 0.0018133310107099217,
+      "interaccionesPorAlcance": 0.035655969959157506,
+      "muestraSuficiente": true
+    }
+  ],
+  "hashtags": {
+    "sinHashtags": {
+      "clave": "sin hashtags",
+      "cantidad": 9,
+      "medianaInteraccionesPorAlcance": 0.06856023506366307,
+      "medianaAlcancePorSeguidor": 0.5920679886685553,
+      "muestraSuficiente": true
+    },
+    "etiquetas": [
+      {
+        "clave": "#vow",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.025945144551519646,
+        "medianaAlcancePorSeguidor": 1.9107648725212465,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "#vow_ar",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.025945144551519646,
+        "medianaAlcancePorSeguidor": 1.9107648725212465,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "#vivatrainingclub",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.025945144551519646,
+        "medianaAlcancePorSeguidor": 1.9107648725212465,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "#olivos",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.025945144551519646,
+        "medianaAlcancePorSeguidor": 1.9107648725212465,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "#martinez",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.025945144551519646,
+        "medianaAlcancePorSeguidor": 1.9107648725212465,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "#vowar",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.01843910806174957,
+        "medianaAlcancePorSeguidor": 3.303116147308782,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "#drop01",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.01843910806174957,
+        "medianaAlcancePorSeguidor": 3.303116147308782,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "#entrenar",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.01843910806174957,
+        "medianaAlcancePorSeguidor": 3.303116147308782,
+        "muestraSuficiente": false
+      },
+      {
+        "clave": "#indumentariadeportiva",
+        "cantidad": 1,
+        "medianaInteraccionesPorAlcance": 0.01843910806174957,
+        "medianaAlcancePorSeguidor": 3.303116147308782,
+        "muestraSuficiente": false
+      }
+    ]
+  },
+  "destacadas": {
+    "masInteraccionPorAlcance": {
+      "tipo": "carrusel",
+      "fecha": "2026-12-07T00:54:47+0000",
+      "enlace": "https://www.instagram.com/p/DgoMHT7GP2t/",
+      "likes": 21,
+      "comentarios": 0,
+      "vistas": 439,
+      "reaccionesPorSeguidor": 0.029745042492917848,
+      "vistasPorSeguidor": 0.6218130311614731,
+      "palabras": 18,
+      "primeraLinea": "Drop 01. Las seis prendas, con todas sus fotos.",
+      "palabrasPrimeraLinea": 9,
+      "hashtags": 0,
+      "emojis": 0,
+      "esPregunta": false,
+      "alcance": 168,
+      "guardados": 1,
+      "compartidos": 0,
+      "interacciones": 23,
+      "interaccionesPorAlcance": 0.13690476190476192,
+      "enviosPorAlcance": 0.005952380952380952,
+      "etiquetas": [],
+      "alcancePorSeguidor": 0.23796033994334279,
+      "reciente": false
+    },
+    "masGuardada": {
+      "tipo": "carrusel",
+      "fecha": "2026-12-09T12:03:06+0000",
+      "enlace": "https://www.instagram.com/p/DguiL8elW1y/",
+      "likes": 66,
+      "comentarios": 81,
+      "vistas": 4614,
+      "reaccionesPorSeguidor": 0.20821529745042494,
+      "vistasPorSeguidor": 6.5354107648725215,
+      "palabras": 63,
+      "primeraLinea": "SORTEO! PACK PACT ",
+      "palabrasPrimeraLinea": 4,
+      "hashtags": 0,
+      "emojis": 1,
+      "esPregunta": false,
+      "alcance": 3063,
+      "guardados": 7,
+      "compartidos": 51,
+      "interacciones": 212,
+      "interaccionesPorAlcance": 0.06921318968331701,
+      "enviosPorAlcance": 0.018935683969964087,
+      "etiquetas": [],
+      "alcancePorSeguidor": 4.338526912181303,
+      "reciente": false
+    },
+    "masCompartida": {
+      "tipo": "carrusel",
+      "fecha": "2026-12-09T12:03:06+0000",
+      "enlace": "https://www.instagram.com/p/DguiL8elW1y/",
+      "likes": 66,
+      "comentarios": 81,
+      "vistas": 4614,
+      "reaccionesPorSeguidor": 0.20821529745042494,
+      "vistasPorSeguidor": 6.5354107648725215,
+      "palabras": 63,
+      "primeraLinea": "SORTEO! PACK PACT ",
+      "palabrasPrimeraLinea": 4,
+      "hashtags": 0,
+      "emojis": 1,
+      "esPregunta": false,
+      "alcance": 3063,
+      "guardados": 7,
+      "compartidos": 51,
+      "interacciones": 212,
+      "interaccionesPorAlcance": 0.06921318968331701,
+      "enviosPorAlcance": 0.018935683969964087,
+      "etiquetas": [],
+      "alcancePorSeguidor": 4.338526912181303,
+      "reciente": false
+    }
+  },
+  "avisos": [
+    "Una cuenta chica suele tener más reacciones por seguidor que una enorme: la comparación con las referencias orienta, no es una competencia pareja.",
+    "Las vistas de las referencias pueden incluir anuncios pagos. VOW no tiene anuncios: sus vistas son orgánicas.",
+    "1 de 11 publicaciones tienen menos de 7 días y todavía suman alcance.",
+    "Con menos de 3 publicaciones por hashtag no se puede decir cuáles ayudan: no se saca ninguna conclusión de hashtags todavía."
+  ],
+  "publicaciones": [
+    {
+      "tipo": "reel",
+      "fecha": "2026-12-24T02:08:53+0000",
+      "enlace": "https://www.instagram.com/reel/DhUFsDuTmrT/",
+      "likes": 30,
+      "comentarios": 2,
+      "vistas": 2127,
+      "reaccionesPorSeguidor": 0.0453257790368272,
+      "vistasPorSeguidor": 3.0127478753541075,
+      "palabras": 50,
+      "primeraLinea": "VOW ya tiene su stand en Viva Training Club 💚💜🧡.",
+      "palabrasPrimeraLinea": 10,
+      "hashtags": 5,
+      "emojis": 4,
+      "esPregunta": false,
+      "alcance": 1349,
+      "guardados": 2,
+      "compartidos": 0,
+      "interacciones": 35,
+      "interaccionesPorAlcance": 0.025945144551519646,
+      "enviosPorAlcance": 0.0014825796886582653,
+      "etiquetas": [
+        "#vow",
+        "#vow_ar",
+        "#vivatrainingclub",
+        "#olivos",
+        "#martinez"
+      ],
+      "alcancePorSeguidor": 1.9107648725212465,
+      "reciente": true
+    },
+    {
+      "tipo": "reel",
+      "fecha": "2026-12-21T00:28:12+0000",
+      "enlace": "https://www.instagram.com/reel/DhMMFwbTvja/",
+      "likes": 2,
+      "comentarios": 0,
+      "vistas": 528,
+      "reaccionesPorSeguidor": 0.0028328611898017,
+      "vistasPorSeguidor": 0.7478753541076487,
+      "palabras": 46,
+      "primeraLinea": "Navidad en VOW. 🎄🏹",
+      "palabrasPrimeraLinea": 4,
+      "hashtags": 0,
+      "emojis": 4,
+      "esPregunta": false,
+      "alcance": 418,
+      "guardados": 0,
+      "compartidos": 1,
+      "interacciones": 3,
+      "interaccionesPorAlcance": 0.007177033492822967,
+      "enviosPorAlcance": 0.0023923444976076554,
+      "etiquetas": [],
+      "alcancePorSeguidor": 0.5920679886685553,
+      "reciente": false
+    },
+    {
+      "tipo": "carrusel",
+      "fecha": "2026-12-09T12:03:06+0000",
+      "enlace": "https://www.instagram.com/p/DguiL8elW1y/",
+      "likes": 66,
+      "comentarios": 81,
+      "vistas": 4614,
+      "reaccionesPorSeguidor": 0.20821529745042494,
+      "vistasPorSeguidor": 6.5354107648725215,
+      "palabras": 63,
+      "primeraLinea": "SORTEO! PACK PACT ",
+      "palabrasPrimeraLinea": 4,
+      "hashtags": 0,
+      "emojis": 1,
+      "esPregunta": false,
+      "alcance": 3063,
+      "guardados": 7,
+      "compartidos": 51,
+      "interacciones": 212,
+      "interaccionesPorAlcance": 0.06921318968331701,
+      "enviosPorAlcance": 0.018935683969964087,
+      "etiquetas": [],
+      "alcancePorSeguidor": 4.338526912181303,
+      "reciente": false
+    },
+    {
+      "tipo": "carrusel",
+      "fecha": "2026-12-07T00:54:47+0000",
+      "enlace": "https://www.instagram.com/p/DgoMHT7GP2t/",
+      "likes": 21,
+      "comentarios": 0,
+      "vistas": 439,
+      "reaccionesPorSeguidor": 0.029745042492917848,
+      "vistasPorSeguidor": 0.6218130311614731,
+      "palabras": 18,
+      "primeraLinea": "Drop 01. Las seis prendas, con todas sus fotos.",
+      "palabrasPrimeraLinea": 9,
+      "hashtags": 0,
+      "emojis": 0,
+      "esPregunta": false,
+      "alcance": 168,
+      "guardados": 1,
+      "compartidos": 0,
+      "interacciones": 23,
+      "interaccionesPorAlcance": 0.13690476190476192,
+      "enviosPorAlcance": 0.005952380952380952,
+      "etiquetas": [],
+      "alcancePorSeguidor": 0.23796033994334279,
+      "reciente": false
+    },
+    {
+      "tipo": "reel",
+      "fecha": "2026-12-06T02:11:35+0000",
+      "enlace": "https://www.instagram.com/reel/DglwDAATxsC/",
+      "likes": 26,
+      "comentarios": 5,
+      "vistas": 2780,
+      "reaccionesPorSeguidor": 0.043909348441926344,
+      "vistasPorSeguidor": 3.9376770538243626,
+      "palabras": 16,
+      "primeraLinea": "DROP 01. ",
+      "palabrasPrimeraLinea": 3,
+      "hashtags": 4,
+      "emojis": 0,
+      "esPregunta": false,
+      "alcance": 2332,
+      "guardados": 2,
+      "compartidos": 3,
+      "interacciones": 43,
+      "interaccionesPorAlcance": 0.01843910806174957,
+      "enviosPorAlcance": 0.002144082332761578,
+      "etiquetas": [
+        "#vowar",
+        "#drop01",
+        "#entrenar",
+        "#indumentariadeportiva"
+      ],
+      "alcancePorSeguidor": 3.303116147308782,
+      "reciente": false
+    },
+    {
+      "tipo": "carrusel",
+      "fecha": "2026-12-02T16:18:51+0000",
+      "enlace": "https://www.instagram.com/p/Dgc95BsFeVp/",
+      "likes": 17,
+      "comentarios": 0,
+      "vistas": 365,
+      "reaccionesPorSeguidor": 0.024079320113314446,
+      "vistasPorSeguidor": 0.5169971671388102,
+      "palabras": 27,
+      "primeraLinea": "Armá tu pack 🙌🏻",
+      "palabrasPrimeraLinea": 4,
+      "hashtags": 0,
+      "emojis": 2,
+      "esPregunta": false,
+      "alcance": 149,
+      "guardados": 1,
+      "compartidos": 0,
+      "interacciones": 19,
+      "interaccionesPorAlcance": 0.12751677852348994,
+      "enviosPorAlcance": 0.006711409395973154,
+      "etiquetas": [],
+      "alcancePorSeguidor": 0.21104815864022664,
+      "reciente": false
+    },
+    {
+      "tipo": "carrusel",
+      "fecha": "2026-11-28T19:31:08+0000",
+      "enlace": "https://www.instagram.com/p/DgTAty3mMXN/",
+      "likes": 20,
+      "comentarios": 0,
+      "vistas": 657,
+      "reaccionesPorSeguidor": 0.028328611898016998,
+      "vistasPorSeguidor": 0.9305949008498584,
+      "palabras": 36,
+      "primeraLinea": "Este es el primer drop de VOW.",
+      "palabrasPrimeraLinea": 7,
+      "hashtags": 0,
+      "emojis": 0,
+      "esPregunta": false,
+      "alcance": 203,
+      "guardados": 0,
+      "compartidos": 0,
+      "interacciones": 21,
+      "interaccionesPorAlcance": 0.10344827586206896,
+      "enviosPorAlcance": 0,
+      "etiquetas": [],
+      "alcancePorSeguidor": 0.28753541076487255,
+      "reciente": false
+    },
+    {
+      "tipo": "reel",
+      "fecha": "2026-11-26T22:11:35+0000",
+      "enlace": "https://www.instagram.com/reel/DgOJBt2zJVf/",
+      "likes": 25,
+      "comentarios": 4,
+      "vistas": 1110,
+      "reaccionesPorSeguidor": 0.04107648725212465,
+      "vistasPorSeguidor": 1.5722379603399435,
+      "palabras": 48,
+      "primeraLinea": "Drop 00. Gorras, medias y shakers, hechos para los que entrenan y se cumplen lo que se prometen.",
+      "palabrasPrimeraLinea": 18,
+      "hashtags": 0,
+      "emojis": 1,
+      "esPregunta": false,
+      "alcance": 751,
+      "guardados": 1,
+      "compartidos": 3,
+      "interacciones": 36,
+      "interaccionesPorAlcance": 0.047936085219707054,
+      "enviosPorAlcance": 0.005326231691078562,
+      "etiquetas": [],
+      "alcancePorSeguidor": 1.0637393767705383,
+      "reciente": false
+    },
+    {
+      "tipo": "reel",
+      "fecha": "2026-10-30T22:00:14+0000",
+      "enlace": "https://www.instagram.com/reel/DfIlAlUiQMe/",
+      "likes": 21,
+      "comentarios": 0,
+      "vistas": 566,
+      "reaccionesPorSeguidor": 0.029745042492917848,
+      "vistasPorSeguidor": 0.8016997167138811,
+      "palabras": 22,
+      "primeraLinea": "Drop 01 en 2027, sí... pero la paciencia no es nuestro fuerte.",
+      "palabrasPrimeraLinea": 12,
+      "hashtags": 0,
+      "emojis": 0,
+      "esPregunta": false,
+      "alcance": 342,
+      "guardados": 0,
+      "compartidos": 0,
+      "interacciones": 23,
+      "interaccionesPorAlcance": 0.06725146198830409,
+      "enviosPorAlcance": 0,
+      "etiquetas": [],
+      "alcancePorSeguidor": 0.48441926345609065,
+      "reciente": false
+    },
+    {
+      "tipo": "reel",
+      "fecha": "2026-10-20T02:16:22+0000",
+      "enlace": "https://www.instagram.com/reel/DesvQr2zTTo/",
+      "likes": 45,
+      "comentarios": 2,
+      "vistas": 1550,
+      "reaccionesPorSeguidor": 0.06657223796033994,
+      "vistasPorSeguidor": 2.1954674220963173,
+      "palabras": 30,
+      "primeraLinea": "¿Y vos? ¿Qué te prometés? Cumplilo.",
+      "palabrasPrimeraLinea": 6,
+      "hashtags": 0,
+      "emojis": 0,
+      "esPregunta": true,
+      "alcance": 1036,
+      "guardados": 0,
+      "compartidos": 0,
+      "interacciones": 47,
+      "interaccionesPorAlcance": 0.045366795366795366,
+      "enviosPorAlcance": 0,
+      "etiquetas": [],
+      "alcancePorSeguidor": 1.4674220963172804,
+      "reciente": false
+    },
+    {
+      "tipo": "carrusel",
+      "fecha": "2026-10-19T15:02:25+0000",
+      "enlace": "https://www.instagram.com/p/DeriKp-FdNV/",
+      "likes": 63,
+      "comentarios": 2,
+      "vistas": 1565,
+      "reaccionesPorSeguidor": 0.09206798866855524,
+      "vistasPorSeguidor": 2.21671388101983,
+      "palabras": 11,
+      "primeraLinea": "Una promesa con vos. ",
+      "palabrasPrimeraLinea": 5,
+      "hashtags": 0,
+      "emojis": 0,
+      "esPregunta": false,
+      "alcance": 1021,
+      "guardados": 2,
+      "compartidos": 1,
+      "interacciones": 70,
+      "interaccionesPorAlcance": 0.06856023506366307,
+      "enviosPorAlcance": 0.002938295788442703,
+      "etiquetas": [],
+      "alcancePorSeguidor": 1.4461756373937678,
+      "reciente": false
+    }
+  ]
+}
